@@ -21,6 +21,13 @@ const auditThemeByGroup: Record<AuditGroup, AuditTheme> = {
   "elite-special": "special",
 };
 
+function openDetailsOnMount(element: HTMLDetailsElement | null) {
+  if (element && element.dataset.initialized !== "true") {
+    element.open = true;
+    element.dataset.initialized = "true";
+  }
+}
+
 export default function Home() {
   const [auditGroup, setAuditGroup] = useState<AuditGroup>("entry");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -108,32 +115,36 @@ export default function Home() {
           <div className="section-label light" data-reveal><span>02</span> AUDIT CENTER</div>
           <div className="audit-heading" data-reveal><div><p>找到你的入口</p><h2>审核中心</h2></div><p>选择考核类别，查看每款游戏的当前标准。未达到条件的玩家也可以加入审核群等待或继续提升。</p></div>
           <div className="audit-switch" role="tablist" aria-label="审核类型">
-            <button className={auditGroup === "entry" ? "active" : ""} onClick={() => setAuditGroup("entry")}>入队考核</button>
-            <button className={auditGroup === "elite-general" ? "active" : ""} onClick={() => setAuditGroup("elite-general")}>精英 · 综合</button>
-            <button className={auditGroup === "elite-special" ? "active" : ""} onClick={() => setAuditGroup("elite-special")}>精英 · 单项</button>
+            <button className={auditGroup === "entry" ? "active" : ""} aria-selected={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
+            <button className={auditGroup !== "entry" ? "active" : ""} aria-selected={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
           </div>
+          {auditGroup !== "entry" && <div className="audit-sub-switch" role="tablist" aria-label="精英考核类型">
+            <button className={auditGroup === "elite-general" ? "active" : ""} aria-selected={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
+            <button className={auditGroup === "elite-special" ? "active" : ""} aria-selected={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
+          </div>}
           <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><small>LAST UPDATED · {auditUpdatedAt}</small></div>
           {auditGroup === "elite-special" ? (
             <div className="special-audit-list">
-              {rules.map((rule, index) => <article className="special-audit-panel" key={rule.id} data-reveal>
-                <header className="special-audit-heading">
+              {rules.map((rule, index) => <details className="special-audit-panel" key={rule.id} data-reveal ref={openDetailsOnMount}>
+                <summary className="special-audit-heading">
                   <span className="audit-index">{String(index + 1).padStart(2, "0")}</span>
                   <div><h4>{rule.game}</h4>{rule.instruction && <p>{rule.instruction}</p>}</div>
-                </header>
+                  <span className="audit-toggle" aria-hidden="true">+</span>
+                </summary>
                 <div className="special-condition-grid">
                   {rule.conditionColumns?.map((column) => <section className="special-condition-column" key={column.title}>
                     <h5>{column.title}</h5>
                     <ul>{column.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   </section>)}
                 </div>
-              </article>)}
+              </details>)}
             </div>
           ) : (
             <div className="audit-grid">
-              {rules.map((rule, index) => <article className="audit-card" key={rule.id} data-reveal>
-                <div className="audit-game"><span className="audit-index">{String(index + 1).padStart(2, "0")}</span><h4>{rule.game}</h4></div>
+              {rules.map((rule, index) => <details className="audit-card" key={rule.id} data-reveal ref={openDetailsOnMount}>
+                <summary className="audit-game"><span className="audit-index">{String(index + 1).padStart(2, "0")}</span><h4>{rule.game}</h4><span className="audit-toggle" aria-hidden="true">+</span></summary>
                 <div className="audit-conditions"><span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span><ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>{rule.note && <p className="rule-note">注：{rule.note}</p>}</div>
-              </article>)}
+              </details>)}
             </div>
           )}
           <p className="audit-disclaimer">原型中的审核规则来自当前 PRD；带“待确认”内容上线前需再次核对。</p>
