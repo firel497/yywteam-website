@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
+import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type TemplateItem } from "./data/elite";
+import { getFaqItems } from "./data/faq";
 import { getContactInfo, getSiteStats } from "./data/site";
 
 const nav = [
-  ["关于 YYW", "#about"], ["审核中心", "#audits"], ["加入我们", "#join"], ["联系方式", "#contact"],
+  ["关于 YYW", "#about"], ["审核中心", "#audits"], ["精英计划", "#elite"], ["加入我们", "#join"], ["联系方式", "#contact"],
 ];
 
 const groupCopy: Record<AuditGroup, { eyebrow: string; title: string; description: string }> = {
@@ -28,14 +30,35 @@ function openDetailsOnMount(element: HTMLDetailsElement | null) {
   }
 }
 
+function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; active: boolean; onSelect: () => void }) {
+  return <button className={active ? "active" : ""} aria-pressed={active} onClick={onSelect}>
+    {item.kind === "video" ? <video src={`${item.src}#t=0.05`} muted playsInline preload="metadata" aria-hidden="true" onLoadedMetadata={(event) => {
+      const video = event.currentTarget;
+      video.currentTime = Number.isFinite(video.duration) && video.duration > 0 ? Math.min(0.05, video.duration / 2) : 0.05;
+    }} onSeeked={(event) => event.currentTarget.pause()} /> : <img src={item.src} alt="" loading="lazy" />}
+    <span>{item.label}</span>
+    {item.kind === "video" && <em>▶ MOTION</em>}
+  </button>;
+}
+
 export default function Home() {
   const [auditGroup, setAuditGroup] = useState<AuditGroup>("entry");
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
+  const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
+  const [reduceMotion, setReduceMotion] = useState(false);
   const stats = getSiteStats();
   const contacts = getContactInfo();
   const rules = getAuditRules(auditGroup);
   const auditTheme = auditThemeByGroup[auditGroup];
+  const benefits = getEliteBenefits();
+  const faqItems = getFaqItems();
+  const templateCollections = getTemplateCollections();
+  const templateCollection = templateCollections.find((collection) => collection.id === templateCollectionId) ?? templateCollections[0];
+  const selectedTemplate = templateCollection.items.find((item) => item.id === selectedTemplateId) ?? templateCollection.items[0];
+  const staticTemplates = templateCollection.items.filter((item) => item.kind === "image");
+  const motionTemplates = templateCollection.items.filter((item) => item.kind === "video");
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -45,6 +68,21 @@ export default function Home() {
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
   }, [auditGroup]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  function selectTemplateCollection(id: TemplateCollection["id"]) {
+    const nextCollection = templateCollections.find((collection) => collection.id === id);
+    if (!nextCollection) return;
+    setTemplateCollectionId(id);
+    setSelectedTemplateId(nextCollection.items[0].id);
+  }
 
   function copy(value: string, key: string) {
     setCopied(key);
@@ -151,8 +189,63 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="elite-program section" id="elite">
+        <div className="elite-glow" aria-hidden="true" />
+        <div className="section-label light" data-reveal><span>03</span> ELITE PROGRAM</div>
+        <div className="elite-layout">
+          <div className="elite-intro" data-reveal>
+            <p>MORE THAN A TITLE</p>
+            <h2>让努力被看见，<br /><span>也让作品走向更远。</span></h2>
+            <div className="elite-intro-copy">
+              <p>YYW 的精英身份不只代表成绩，也意味着更多创作、表达和被看见的机会。</p>
+              <span>GROW · CREATE · BE SEEN</span>
+            </div>
+          </div>
+          <div className="benefit-list">
+            {benefits.map((benefit, index) => <article key={benefit.id} data-reveal>
+              <span className="benefit-index">{String(index + 1).padStart(2, "0")}</span>
+              <div><small>{benefit.eyebrow}</small><h3>{benefit.title}</h3><p>{benefit.description}</p></div>
+              {benefit.status && <em>{benefit.status}</em>}
+            </article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="templates-section section" id="templates">
+        <div className="section-label" data-reveal><span>04</span> AVATAR ARCHIVE</div>
+        <div className="templates-heading" data-reveal>
+          <div><p>YYW ELITE IDENTITY</p><h2>每一版头像，<br />都是一次被看见的开始。</h2></div>
+          <p>从经典动态版本到现行设计，头像模板记录着 YYW 对成员身份表达的持续探索。</p>
+        </div>
+        <div className="template-tabs" role="tablist" aria-label="头像模板版本" data-reveal>
+          {templateCollections.map((collection) => <button key={collection.id} role="tab" aria-selected={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
+        </div>
+        <div className="template-showcase" data-reveal>
+          <figure className="template-stage">
+            <div className="template-media-frame">
+              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} src={selectedTemplate.src} muted loop playsInline controls autoPlay={!reduceMotion} preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> : <img src={selectedTemplate.src} alt={`${selectedTemplate.label} 精英头像展示`} loading="lazy" decoding="async" />}
+            </div>
+          </figure>
+          <aside className="template-browser">
+            <header><div><span>{templateCollection.version}</span><h3>{templateCollection.title}</h3></div><small>{templateCollection.note}</small></header>
+            <p>{templateCollection.description}</p>
+            {templateCollection.id === "v2" ? <div className="template-thumb-groups">
+              <section className="template-thumbnail-group">
+                <div className="template-group-label"><span>静态头像</span><i /><small>STATIC · {staticTemplates.length}</small></div>
+                <div className="template-thumbnails">{staticTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+              </section>
+              <section className="template-thumbnail-group">
+                <div className="template-group-label"><span>动态头像</span><i /><small>MOTION · {motionTemplates.length}</small></div>
+                <div className="template-thumbnails">{motionTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+              </section>
+            </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>}
+          </aside>
+        </div>
+        <p className="template-archive-note">V1 / V1.5 / V1.75 已停止使用，暂不纳入当前模板展示。</p>
+      </section>
+
       <section className="join section" id="join">
-        <div className="section-label" data-reveal><span>03</span> HOW TO JOIN</div>
+        <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
         <div className="join-heading" data-reveal><p>从了解，到成为我们的一员。</p><h2>五步加入 YYW</h2></div>
         <div className="steps">
           {[ ["01","查看条件","找到你所玩游戏的入队考核标准。"], ["02","加入审核群","通过公开群号搜索并加入审核群。"], ["03","提交成绩","按群内说明提交截图或完成审核。"], ["04","等待审核","管理员确认成绩并告知审核结果。"], ["05","正式加入","通过后，由管理员邀请进入正式群。"] ].map(([num,title,text]) => <article key={num} data-reveal><span>{num}</span><div className="step-dot" /><h3>{title}</h3><p>{text}</p></article>)}
@@ -160,9 +253,26 @@ export default function Home() {
         <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。</p>
       </section>
 
+      <section className="faq section" id="faq">
+        <div className="section-label" data-reveal><span>06</span> FREQUENTLY ASKED</div>
+        <div className="faq-layout">
+          <div className="faq-intro" data-reveal>
+            <p>GOOD TO KNOW</p>
+            <h2>加入之前，<br />你可能还想知道。</h2>
+            <div><p>这里整理了关于加入、审核与精英权益的常见问题。具体审核提交方式仍以审核群内说明为准。</p><a href="#contact">还有疑问？联系 YYW <span>↗</span></a></div>
+          </div>
+          <div className="faq-list">
+            {faqItems.map((item, index) => <details className="faq-item" key={item.id} ref={index === 0 ? openDetailsOnMount : undefined} data-reveal>
+              <summary><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.question}</h3><i aria-hidden="true">+</i></summary>
+              <div className="faq-answer"><p>{item.answer}</p></div>
+            </details>)}
+          </div>
+        </div>
+      </section>
+
       <section className="contact section" id="contact">
         <div className="contact-glow" aria-hidden="true" />
-        <div className="section-label light" data-reveal><span>04</span> CONTACT</div>
+        <div className="section-label light" data-reveal><span>07</span> CONTACT</div>
         <div className="contact-heading" data-reveal><p>准备好了吗？</p><h2>下一段旅程，<br />从这里开始。</h2></div>
         <div className="contact-grid">
           <article data-reveal><span>REVIEW GROUP · 占位信息</span><h3>{contacts.groupName}</h3><p>QQ群号 · {contacts.groupNumber}</p><button onClick={() => copy(contacts.groupNumber, "group")}>{copied === "group" ? "已复制群号 ✓" : "复制审核群号"} <i>↗</i></button></article>
