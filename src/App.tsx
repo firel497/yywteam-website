@@ -5,7 +5,7 @@ import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
 import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type TemplateItem } from "./data/elite";
 import { getFaqItems } from "./data/faq";
-import { getContactInfo, getSiteStats } from "./data/site";
+import { getContactInfo, getSiteStats, getSocialMedia } from "./data/site";
 
 const nav = [
   ["关于 YYW", "#about"], ["审核中心", "#audits"], ["精英计划", "#elite"], ["加入我们", "#join"], ["联系方式", "#contact"],
@@ -50,6 +50,7 @@ export default function Home() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const stats = getSiteStats();
   const contacts = getContactInfo();
+  const socialMedia = getSocialMedia();
   const rules = getAuditRules(auditGroup);
   const auditTheme = auditThemeByGroup[auditGroup];
   const benefits = getEliteBenefits();
@@ -204,7 +205,7 @@ export default function Home() {
           <div className="benefit-list">
             {benefits.map((benefit, index) => <article key={benefit.id} data-reveal>
               <span className="benefit-index">{String(index + 1).padStart(2, "0")}</span>
-              <div><small>{benefit.eyebrow}</small><h3>{benefit.title}</h3><p>{benefit.description}</p></div>
+              <div><small>{benefit.eyebrow}</small><h3>{benefit.title}</h3><p>{benefit.description}</p>{benefit.links && <div className="benefit-links">{benefit.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <span>↗</span></a>)}</div>}</div>
               {benefit.status && <em>{benefit.status}</em>}
             </article>)}
           </div>
@@ -278,7 +279,10 @@ export default function Home() {
           <article data-reveal><span>REVIEW GROUP · 占位信息</span><h3>{contacts.groupName}</h3><p>QQ群号 · {contacts.groupNumber}</p><button onClick={() => copy(contacts.groupNumber, "group")}>{copied === "group" ? "已复制群号 ✓" : "复制审核群号"} <i>↗</i></button></article>
           <article data-reveal><span>CAPTAIN · 占位信息</span><h3>{contacts.captainName}</h3><p>QQ · {contacts.captainQQ}</p><button onClick={() => copy(contacts.captainQQ, "captain")}>{copied === "captain" ? "已复制 QQ ✓" : "复制队长 QQ"} <i>↗</i></button></article>
         </div>
-        <div className="social-row" data-reveal><span>FIND US ONLINE</span><a href="#contact">BILIBILI · 待补充 ↗</a><a href="#contact">DOUYIN · 待补充 ↗</a></div>
+        <div className="social-showcase" data-reveal>
+          <div className="social-showcase-heading"><span>FIND US ONLINE</span><p>关注 YYW 的公开动态与成员展示。</p></div>
+          <div className="social-card-grid">{socialMedia.map((social) => <a className="social-card" key={social.id} href={social.url} target="_blank" rel="noreferrer"><span>{social.platform}</span><h3>{social.title}</h3><p>{social.description}</p><i>访问主页 <b>↗</b></i></a>)}</div>
+        </div>
       </section>
 
       <footer><div><span>YYW</span><p>Youthful Yonder Wonders</p></div><p>© 2026 YYW TEAM<br />MADE FOR EVERY POSSIBILITY.</p><a href="#top">BACK TO TOP ↑</a></footer>

@@ -4,6 +4,7 @@ export type EliteBenefit = {
   title: string;
   description: string;
   status?: string;
+  links?: { label: string; url: string }[];
 };
 
 export type TemplateItem = {
@@ -34,6 +35,10 @@ export const eliteBenefits: EliteBenefit[] = [
     eyebrow: "SHOWCASE",
     title: "获得官号投稿机会",
     description: "可向 YYW 官方账号投稿，让成绩、作品与个人故事被更多玩家看见。",
+    links: [
+      { label: "BILIBILI 官号", url: "https://space.bilibili.com/3546773939292161" },
+      { label: "队长抖音", url: "https://v.douyin.com/ftWuTdxelCY/" },
+    ],
   },
   {
     id: "hall-of-fame",
