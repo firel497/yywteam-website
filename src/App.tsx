@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import logo from "./media/yyw-logo.webp";
+import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -56,7 +56,17 @@ export default function Home() {
   const header = useRef<HTMLElement>(null);
   const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
   const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(() => {
+    try { return localStorage.getItem("yyw-motion-paused") === "yes"; } catch { return false; }
+  });
+  const still = reduceMotion || paused;
+  const stageVideo = useRef<HTMLVideoElement>(null);
+  useEffect(() => { if (still) stageVideo.current?.pause(); }, [still]);
+  function toggleMotion() {
+    setPaused(!paused);
+    try { localStorage.setItem("yyw-motion-paused", paused ? "no" : "yes"); } catch { /* Storage is optional. */ }
+  }
   const stats = getSiteStats();
   const contacts = getContactInfo();
   const socialMedia = getSocialMedia();
@@ -120,7 +130,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main data-motion={still ? "still" : "play"}>
       <header className="site-header" ref={header} onKeyDown={event => {
         if (menuOpen && event.key === "Escape") {
           setMenuOpen(false);
@@ -140,7 +150,6 @@ export default function Home() {
         <div className="hero-art" aria-hidden="true" />
         <div className="hero-frost" aria-hidden="true" />
         <div className="hero-grid" aria-hidden="true" />
-        <div className="orb orb-one" aria-hidden="true" /><div className="orb orb-two" aria-hidden="true" /><div className="orb orb-three" aria-hidden="true" />
         <div className="hero-copy" data-reveal>
           <div className="status-pill"><i /> YYW 正在重启 <span>REBUILDING · 2026</span></div>
           <p className="hero-kicker">YOUTHFUL YONDER WONDERS</p>
@@ -148,11 +157,7 @@ export default function Home() {
           <p className="hero-intro">综合型音游战队与玩家社群。我们相信实力不只存在于排名里，也存在于每一次被看见、被连接和继续成长的机会中。</p>
           <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <span>↓</span></a><a className="button button-ghost" href="#join">加入 YYW <span>↗</span></a></div>
         </div>
-        <div className="logo-stage" data-reveal>
-          <div className="logo-halo" />
-          <img src={logo} width="800" height="800" alt="YYW Team 标志" />
-          <p>YOUTHFUL<br />YONDER WONDERS</p>
-        </div>
+        <OrbitSeal paused={paused} reduced={reduceMotion} onPause={toggleMotion} />
         <div className="hero-stats">
           {stats.map((stat, i) => <div key={stat.label}><small>0{i + 1}</small><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
         </div>
@@ -165,7 +170,7 @@ export default function Home() {
           <h2 data-reveal>不只是一支战队。<br /><span>是彼此看见的地方。</span></h2>
           <div className="about-copy" data-reveal><p>YYW 成立于 2023 年 12 月 9 日，从零资源开始，逐渐连接起数百位来自不同音游的玩家、创作者与高水平成员。</p><p>我们重视竞技，也同样重视社交、归属与成长。现在，YYW 正在重新出发，为更多尚未被看见的人留下一块可以发光的位置。</p><div className="about-tags"><span>综合型战队</span><span>玩家社群</span><span>创作与展示</span></div></div>
         </div>
-        <div className="statement" data-reveal><span>OUR DIRECTION</span><p>保持好奇，彼此连接，<br />一起走向更远的地方。</p><i>YYW / 2026</i></div>
+        <div className="statement" data-reveal><ScoreLines mode="statement" still={still} /><span>OUR DIRECTION</span><p>保持好奇，彼此连接，<br />一起走向更远的地方。</p><i>YYW / 2026</i></div>
       </section>
 
       <section className="audits section" id="audits" data-audit-theme={auditTheme}>
@@ -182,7 +187,7 @@ export default function Home() {
             <button className={auditGroup === "elite-general" ? "active" : ""} aria-pressed={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
             <button className={auditGroup === "elite-special" ? "active" : ""} aria-pressed={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
           </div>}
-          <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><small>LAST UPDATED · {auditUpdatedAt}</small></div>
+          <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><div className="audit-signature"><ScoreLines mode={auditTheme} still={still} /><small>LAST UPDATED · {auditUpdatedAt}</small></div></div>
           {auditGroup === "elite-special" ? (
             <div className="special-audit-list">
               {rules.map((rule, index) => <details className="special-audit-panel" key={rule.id} data-reveal ref={openDetailsOnMount}>
@@ -257,10 +262,10 @@ export default function Home() {
         <div className="template-showcase" data-reveal>
           <figure className="template-stage">
             <div className="template-media-frame">
-              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} src={selectedTemplate.src}
-                poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!reduceMotion}
+              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} ref={stageVideo} src={selectedTemplate.src}
+                poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!still}
                 preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> :
-                <img src={galleryImage(selectedTemplate, "view")} alt={`${selectedTemplate.label} 精英头像展示`} loading="lazy" decoding="async" />}
+                <GalleryPrint src={galleryImage(selectedTemplate, "view") ?? selectedTemplate.src} label={`${selectedTemplate.label} 精英头像展示`} still={still} />}
             </div>
           </figure>
           <aside className="template-browser">
