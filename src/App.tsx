@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
+import { EliteProof } from "./EliteProof";
+import { JoinGuide } from "./JoinGuide";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -56,6 +58,7 @@ export default function Home() {
   const header = useRef<HTMLElement>(null);
   const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
   const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
+  const galleryStage = useRef<HTMLElement>(null);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [paused, setPaused] = useState(() => {
     try { return localStorage.getItem("yyw-motion-paused") === "yes"; } catch { return false; }
@@ -122,11 +125,41 @@ export default function Home() {
     return () => media.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    let frame = 0;
+    function followAvatarLink() {
+      cancelAnimationFrame(frame);
+      if (!location.hash.startsWith("#avatar-")) return;
+      const id = location.hash.slice("#avatar-".length);
+      const collection = templateCollections.find(group => group.items.some(item => item.id === id));
+      if (!collection) return;
+      setTemplateCollectionId(collection.id);
+      setSelectedTemplateId(id);
+      frame = requestAnimationFrame(() => {
+        galleryStage.current?.focus({preventScroll:true});
+        galleryStage.current?.scrollIntoView({block:"start", behavior:"instant"});
+      });
+    }
+    // On a cold load the browser can resolve the fragment before React has
+    // mounted its target. Same-page links already get native scrolling.
+    const landing = document.getElementById(location.hash.slice(1));
+    if (location.hash.startsWith("#avatar-")) followAvatarLink();
+    else if (landing && window.scrollY === 0) frame = requestAnimationFrame(() => {
+      landing.scrollIntoView({block:"start", behavior:"instant"});
+    });
+    window.addEventListener("hashchange", followAvatarLink);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange",followAvatarLink); };
+  }, [templateCollections]);
+
+  function selectGalleryItem(id: string) {
+    setSelectedTemplateId(id);
+    if (location.hash.startsWith("#avatar-")) history.replaceState(history.state, "", "#avatar-" + id);
+  }
   function selectTemplateCollection(id: TemplateCollection["id"]) {
     const nextCollection = templateCollections.find((collection) => collection.id === id);
     if (!nextCollection) return;
     setTemplateCollectionId(id);
-    setSelectedTemplateId(nextCollection.items[0].id);
+    selectGalleryItem(nextCollection.items[0].id);
   }
 
   return (
@@ -237,9 +270,9 @@ export default function Home() {
             <h2>让努力被看见，<br /><span>也让作品走向更远。</span></h2>
             <div className="elite-intro-copy">
               <p>YYW 的精英身份不只代表成绩，也意味着更多创作、表达和被看见的机会。</p>
-              <span>GROW · CREATE · BE SEEN</span>
             </div>
           </div>
+          <EliteProof still={still} />
           <div className="benefit-list">
             {benefits.map((benefit, index) => <article key={benefit.id} data-reveal>
               <span className="benefit-index">{String(index + 1).padStart(2, "0")}</span>
@@ -260,7 +293,7 @@ export default function Home() {
           {templateCollections.map((collection) => <button key={collection.id} aria-pressed={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
         </div>
         <div className="template-showcase" data-reveal>
-          <figure className="template-stage">
+          <figure className="template-stage" id={"avatar-" + selectedTemplate.id} ref={galleryStage} tabIndex={-1} aria-label={selectedTemplate.label + " 头像预览"}>
             <div className="template-media-frame">
               {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} ref={stageVideo} src={selectedTemplate.src}
                 poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!still}
@@ -274,13 +307,13 @@ export default function Home() {
             {templateCollection.id === "v2" ? <div className="template-thumb-groups">
               <section className="template-thumbnail-group">
                 <div className="template-group-label"><span>静态头像</span><i /><small>STATIC · {staticTemplates.length}</small></div>
-                <div className="template-thumbnails">{staticTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+                <div className="template-thumbnails">{staticTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>
               </section>
               <section className="template-thumbnail-group">
                 <div className="template-group-label"><span>动态头像</span><i /><small>MOTION · {motionTemplates.length}</small></div>
-                <div className="template-thumbnails">{motionTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+                <div className="template-thumbnails">{motionTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>
               </section>
-            </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>}
+            </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>}
           </aside>
         </div>
         <p className="template-archive-note">V1 / V1.5 / V1.75 已停止使用，暂不纳入当前模板展示。</p>
@@ -289,9 +322,7 @@ export default function Home() {
       <section className="join section" id="join">
         <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
         <div className="join-heading" data-reveal><p>从了解，到成为我们的一员。</p><h2>五步加入 YYW</h2></div>
-        <div className="steps">
-          {[ ["01","查看条件","找到你所玩游戏的入队考核标准。"], ["02","加入审核群","通过公开群号搜索并加入审核群。"], ["03","提交成绩","按群内说明提交截图或完成审核。"], ["04","等待审核","管理员确认成绩并告知审核结果。"], ["05","正式加入","通过后，由管理员邀请进入正式群。"] ].map(([num,title,text]) => <article key={num} data-reveal><span>{num}</span><div className="step-dot" /><h3>{title}</h3><p>{text}</p></article>)}
-        </div>
+        <JoinGuide still={still} />
         <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。</p>
       </section>
 
