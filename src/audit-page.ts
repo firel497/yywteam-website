@@ -2,7 +2,7 @@ import { copyContactNumber } from "./copy-number";
 import { auditRules } from "./data/audits";
 import { openRuleTicket } from "./rule-ticket";
 import { exactGame, games, matchingRules } from "./game-index";
-import { renderPlate } from "./game-plate";
+import { groupAnchor, renderPlate } from "./game-plate";
 import { ticketEditions, ticketInstruction } from "./ticket-content";
 
 const form = document.querySelector<HTMLFormElement>("#rule-search")!;
@@ -31,6 +31,11 @@ const panels = document.createElement("div");
 panels.className = "game-panels";
 contents.after(panels);
 panels.append(...sections);
+const candidateHelp = document.createElement("a");
+candidateHelp.className = "candidate-help";
+candidateHelp.href = "/#faq-not-qualified";
+candidateHelp.textContent = "还没达到条件？查看候补说明 →";
+panels.after(candidateHelp);
 try {
   if (localStorage.getItem("yyw-motion-paused") === "yes") plate.dataset.still = "";
 } catch { /* System motion preferences are respected independently. */ }
@@ -74,7 +79,10 @@ function filterGames() {
 }
 
 function revealLinkedRule() {
-  const target = document.getElementById(location.hash.slice(1));
+  let fragment: string;
+  try { fragment = decodeURIComponent(location.hash.slice(1)); }
+  catch { return; }
+  const target = document.getElementById(fragment);
   if (target === plate) {
     (plate.hidden ? form : plate).scrollIntoView({ block: "start" });
     return;
@@ -90,13 +98,14 @@ function revealLinkedRule() {
     }
     return;
   }
-  if (!(target instanceof HTMLDetailsElement)) return;
-  if (target.hidden) {
+  const card = target?.closest<HTMLDetailsElement>("details[data-game]");
+  if (!target || !card) return;
+  if (card.hidden) {
     query.value = "";
     filterGames();
     setAddress(undefined, location.hash);
   }
-  target.open = true;
+  card.open = true;
   target.scrollIntoView({ block: "start" });
 }
 
@@ -131,11 +140,18 @@ function readAddress() {
 window.addEventListener("hashchange", revealLinkedRule);
 window.addEventListener("popstate", readAddress);
 window.addEventListener("pageshow", event => { if (event.persisted) readAddress(); });
-readAddress();
+plate.addEventListener("click", event => {
+  const link = event.target instanceof Element ? event.target.closest("a") : null;
+  if (link?.hash && link.hash === location.hash) revealLinkedRule();
+});
 
 for (const rule of auditRules) {
   const card = document.getElementById(rule.id);
   if (!card) continue;
+  for (const title of card.querySelectorAll<HTMLElement>("h3")) {
+    title.id = groupAnchor(rule.id, title.textContent.trim());
+    title.tabIndex = -1;
+  }
   const instruction = card.querySelector("p");
   if (instruction) instruction.textContent = ticketInstruction(rule);
   const permalink = card.querySelector<HTMLAnchorElement>(".rule-permalink");
@@ -148,6 +164,7 @@ for (const rule of auditRules) {
   trigger.addEventListener("click", () => openRuleTicket(rule, trigger));
   card.append(trigger);
 }
+readAddress();
 
 for (const card of document.querySelectorAll<HTMLElement>(".directory-contact")) {
   const button = card.querySelector<HTMLButtonElement>("button")!;

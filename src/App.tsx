@@ -10,7 +10,7 @@ import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
 import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type TemplateItem } from "./data/elite";
-import { getFaqItems } from "./data/faq";
+import { FaqAnswers } from "./FaqAnswers";
 import { getContactInfo, getSiteStats, getSocialMedia } from "./data/site";
 
 const nav = [
@@ -78,7 +78,6 @@ export default function Home() {
   const rules = getAuditRules(auditGroup);
   const auditTheme = auditThemeByGroup[auditGroup];
   const benefits = getEliteBenefits();
-  const faqItems = getFaqItems();
   const templateCollections = getTemplateCollections();
   const templateCollection = templateCollections.find((collection) => collection.id === templateCollectionId) ?? templateCollections[0];
   const selectedTemplate = templateCollection.items.find((item) => item.id === selectedTemplateId) ?? templateCollection.items[0];
@@ -337,7 +336,7 @@ export default function Home() {
         <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
         <div className="join-heading" data-reveal><p>从了解，到成为我们的一员。</p><h2>五步加入 YYW</h2></div>
         <JoinGuide still={still} />
-        <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。</p>
+        <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。 <a href="#faq-not-qualified">查看候补说明 →</a></p>
       </section>
 
       <section className="faq section" id="faq">
@@ -348,12 +347,7 @@ export default function Home() {
             <h2>加入之前，<br />你可能还想知道。</h2>
             <div><p>这里整理了关于加入、审核与精英权益的常见问题。具体审核提交方式仍以审核群内说明为准。</p><a href="#contact">还有疑问？联系 YYW <span>↗</span></a></div>
           </div>
-          <div className="faq-list">
-            {faqItems.map((item, index) => <details className="faq-item" key={item.id} ref={index === 0 ? openDetailsOnMount : undefined} data-reveal>
-              <summary><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.question}</h3><i aria-hidden="true">+</i></summary>
-              <div className="faq-answer"><p>{item.answer}</p></div>
-            </details>)}
-          </div>
+          <FaqAnswers />
         </div>
       </section>
 
