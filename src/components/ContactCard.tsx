@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { copyContactNumber } from "../copy-number";
 
 type ContactCardProps = {
   id: string;
@@ -19,34 +20,9 @@ export function ContactCard({ id, caption, name, numberLabel, value }: ContactCa
   }, [status]);
 
   async function copyNumber() {
-    if (status === "pending") return;
-    const initialFocus = document.activeElement;
+    if (status === "pending" || !field.current) return;
     setStatus("pending");
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(value);
-        setStatus("copied");
-        return;
-      } catch {
-        // Embedded browsers can expose the API while disallowing writes.
-      }
-    }
-
-    const input = field.current;
-    if (input && document.activeElement === initialFocus) {
-      input.focus({ preventScroll: true });
-      input.select();
-      try {
-        if (document.execCommand("copy")) {
-          if (initialFocus instanceof HTMLButtonElement) initialFocus.focus({ preventScroll: true });
-          setStatus("copied");
-          return;
-        }
-      } catch {
-        // The visible number stays selectable when both copy methods fail.
-      }
-    }
-    setStatus("manual");
+    setStatus(await copyContactNumber(field.current) ? "copied" : "manual");
   }
 
   return (
