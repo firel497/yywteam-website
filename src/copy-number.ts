@@ -1,4 +1,4 @@
-export async function copyContactNumber(input: HTMLInputElement) {
+export async function copyFieldValue(input: HTMLInputElement | HTMLTextAreaElement) {
   const initialFocus = document.activeElement;
   if (navigator.clipboard?.writeText) {
     try {
@@ -19,3 +19,5 @@ export async function copyContactNumber(input: HTMLInputElement) {
     return false;
   }
 }
+
+export const copyContactNumber = copyFieldValue;

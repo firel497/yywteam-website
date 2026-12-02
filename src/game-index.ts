@@ -34,6 +34,13 @@ function indexGames(rules: AuditRule[]) {
 
 export const games = indexGames(auditRules);
 
+export function preparationUrl(rule: AuditRule, game?: GameProfile) {
+  const profile = game?.rules.includes(rule) ? game : games.find(item => item.rules.includes(rule));
+  const params = new URLSearchParams({ prepare: rule.id });
+  if (profile) params.set("game", profile.key);
+  return "/audits/?" + params + "#review-group";
+}
+
 export function exactGame(value: string) {
   const key = searchKey(value);
   return games.find(game => game.terms.includes(key));

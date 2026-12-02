@@ -5,7 +5,8 @@ import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
 import { EliteProof } from "./EliteProof";
 import { JoinGuide } from "./JoinGuide";
 import { openRuleTicket } from "./rule-ticket";
-import { games } from "./game-index";
+import { games, preparationUrl } from "./game-index";
+import { ticketInstruction } from "./ticket-content";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -246,7 +247,7 @@ export default function Home() {
                     <ul>{column.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   </section>)}
                   <div className="rule-actions">
-                    <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
+                    <a className="audit-contact-link" href={preparationUrl(rule)}>入群准备单</a>
                     <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
                     <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
                   </div>
@@ -258,11 +259,11 @@ export default function Home() {
               {rules.map((rule, index) => <details className="audit-card" key={rule.id} data-reveal ref={openDetailsOnMount}>
                 <summary className="audit-game"><span className="audit-index">{String(index + 1).padStart(2, "0")}</span><h4>{rule.game}</h4><span className="audit-toggle" aria-hidden="true">+</span></summary>
                 <div className="audit-conditions">
-                  <span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span>
+                  <span className="condition-label">{ticketInstruction(rule)}</span>
                   <ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   {rule.note && <p className="rule-note">注：{rule.note}</p>}
                   <div className="rule-actions">
-                    <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
+                    <a className="audit-contact-link" href={preparationUrl(rule)}>入群准备单</a>
                     <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
                     <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
                   </div>

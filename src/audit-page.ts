@@ -1,7 +1,8 @@
 import { copyContactNumber } from "./copy-number";
 import { auditRules } from "./data/audits";
 import { openRuleTicket } from "./rule-ticket";
-import { exactGame, games, matchingRules } from "./game-index";
+import { exactGame, games, matchingRules, preparationUrl } from "./game-index";
+import { attachPreparation } from "./join-preparation";
 import { groupAnchor, renderPlate } from "./game-plate";
 import { ticketEditions, ticketInstruction } from "./ticket-content";
 
@@ -42,14 +43,27 @@ try {
 
 let displayed: string | undefined;
 let previousParam: string | null;
+let preparedId: string | undefined;
+let removePreparation: (() => void) | undefined;
+const contactSection = document.getElementById("review-group")!;
+
+function showPreparation(params: URLSearchParams) {
+  const rule = auditRules.find(item => item.id === params.get("prepare"));
+  if (preparedId === rule?.id) return;
+  removePreparation?.();
+  preparedId = rule?.id;
+  removePreparation = rule ? attachPreparation(contactSection, rule) : undefined;
+}
 
 function setAddress(key: string | undefined, hash: string) {
   const address = new URL(location.href);
   if (key) address.searchParams.set("game", key);
   else address.searchParams.delete("game");
+  if (hash !== "#review-group") address.searchParams.delete("prepare");
   address.hash = hash;
   previousParam = key ?? null;
   if (address.href !== location.href) history.replaceState(history.state, "", address);
+  showPreparation(address.searchParams);
 }
 
 function filterGames() {
@@ -57,6 +71,12 @@ function filterGames() {
   const ids = matchingRules(query.value);
   const changed = displayed !== game?.key;
   if (game && changed) renderPlate(plate, game, query);
+  if (changed) {
+    for (const rule of auditRules) {
+      const link = document.querySelector<HTMLAnchorElement>(`#${rule.id} .prepare-link`);
+      if (link) link.href = preparationUrl(rule, game);
+    }
+  }
   displayed = game?.key;
   plate.hidden = !game;
   contents.hidden = Boolean(game);
@@ -129,12 +149,14 @@ query.addEventListener("input", () => {
   setAddress(game?.key, "");
 });
 function readAddress() {
-  const key = new URLSearchParams(location.search).get("game");
+  const params = new URLSearchParams(location.search);
+  const key = params.get("game");
   if (previousParam !== key) {
     query.value = key ? exactGame(key)?.name ?? "" : "";
     previousParam = key;
   }
   filterGames();
+  showPreparation(params);
   revealLinkedRule();
 }
 window.addEventListener("hashchange", revealLinkedRule);
@@ -148,6 +170,12 @@ plate.addEventListener("click", event => {
 for (const rule of auditRules) {
   const card = document.getElementById(rule.id);
   if (!card) continue;
+  const prepareLink = card.querySelector<HTMLAnchorElement>('a[href="#review-group"]');
+  if (prepareLink) {
+    prepareLink.className = "prepare-link";
+    prepareLink.textContent = "入群准备单";
+    prepareLink.href = preparationUrl(rule);
+  }
   for (const title of card.querySelectorAll<HTMLElement>("h3")) {
     title.id = groupAnchor(rule.id, title.textContent.trim());
     title.tabIndex = -1;
