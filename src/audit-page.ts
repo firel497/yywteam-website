@@ -1,56 +1,145 @@
 import { copyContactNumber } from "./copy-number";
 import { auditRules } from "./data/audits";
 import { openRuleTicket } from "./rule-ticket";
+import { exactGame, games, matchingRules } from "./game-index";
+import { renderPlate } from "./game-plate";
+import { ticketEditions, ticketInstruction } from "./ticket-content";
 
 const form = document.querySelector<HTMLFormElement>("#rule-search")!;
 const query = document.querySelector<HTMLInputElement>("#game-search")!;
 const count = document.querySelector<HTMLOutputElement>("#result-count")!;
 const sections = document.querySelectorAll<HTMLElement>("[data-rule-section]");
-const normalize = (value: string) => value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const overview = form.closest<HTMLElement>(".audit-overview")!;
+const contents = overview.querySelector<HTMLElement>("nav")!;
+const profiles = document.createElement("datalist");
+profiles.id = "directory-games";
+for (const game of games) {
+  const option = document.createElement("option");
+  option.value = game.name;
+  profiles.append(option);
+}
+query.setAttribute("list", profiles.id);
+query.placeholder = "输入或选择游戏，例如 maimai、PJSK";
+form.append(profiles);
+
+const plate = document.createElement("section");
+plate.id = "game-compare";
+plate.className = "game-lens";
+plate.setAttribute("aria-labelledby", "lens-title");
+form.after(plate);
+const panels = document.createElement("div");
+panels.className = "game-panels";
+contents.after(panels);
+panels.append(...sections);
+try {
+  if (localStorage.getItem("yyw-motion-paused") === "yes") plate.dataset.still = "";
+} catch { /* System motion preferences are respected independently. */ }
+
+let displayed: string | undefined;
+let previousParam: string | null;
+
+function setAddress(key: string | undefined, hash: string) {
+  const address = new URL(location.href);
+  if (key) address.searchParams.set("game", key);
+  else address.searchParams.delete("game");
+  address.hash = hash;
+  previousParam = key ?? null;
+  if (address.href !== location.href) history.replaceState(history.state, "", address);
+}
 
 function filterGames() {
-  const term = normalize(query.value);
+  const game = exactGame(query.value);
+  const ids = matchingRules(query.value);
+  const changed = displayed !== game?.key;
+  if (game && changed) renderPlate(plate, game, query);
+  displayed = game?.key;
+  plate.hidden = !game;
+  contents.hidden = Boolean(game);
+  overview.toggleAttribute("data-profile", Boolean(game));
   let matches = 0;
   for (const section of sections) {
     let visible = 0;
     for (const card of section.querySelectorAll<HTMLDetailsElement>("details[data-game]")) {
-      card.hidden = !normalize(card.dataset.game ?? "").includes(term);
+      card.hidden = !ids.has(card.id);
+      if (changed && game && !card.hidden) card.open = true;
       if (!card.hidden) visible++;
     }
     section.hidden = visible === 0;
-    const link = document.querySelector<HTMLAnchorElement>(`nav a[href="#${section.id}"]`);
+    const link = contents.querySelector<HTMLAnchorElement>(`a[href="#${section.id}"]`);
     if (link) link.hidden = section.hidden;
     matches += visible;
   }
   count.textContent = matches ? `共 ${matches} 项考核` : "没有匹配的游戏。请缩短游戏名或清除搜索。";
+  return game;
 }
 
 function revealLinkedRule() {
   const target = document.getElementById(location.hash.slice(1));
+  if (target === plate) {
+    (plate.hidden ? form : plate).scrollIntoView({ block: "start" });
+    return;
+  }
+  if (target?.hasAttribute("data-rule-section")) {
+    if (target.hidden) {
+      query.value = "";
+      filterGames();
+      setAddress(undefined, location.hash);
+      target.scrollIntoView({block:"start"});
+    } else if (displayed) {
+      for (const card of target.querySelectorAll<HTMLDetailsElement>("details:not([hidden])")) card.open = true;
+    }
+    return;
+  }
   if (!(target instanceof HTMLDetailsElement)) return;
   if (target.hidden) {
     query.value = "";
     filterGames();
+    setAddress(undefined, location.hash);
   }
   target.open = true;
   target.scrollIntoView({ block: "start" });
 }
 
 form.hidden = false;
-form.addEventListener("submit", event => event.preventDefault());
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!plate.hidden) {
+    setAddress(displayed, "#game-compare");
+    plate.scrollIntoView({ block: "start" });
+    plate.querySelector<HTMLAnchorElement>("nav a")?.focus({preventScroll:true});
+  }
+});
 form.addEventListener("reset", () => {
   query.value = "";
   filterGames();
+  setAddress(undefined, "");
   query.focus();
 });
-query.addEventListener("input", filterGames);
+query.addEventListener("input", () => {
+  const game = filterGames();
+  setAddress(game?.key, "");
+});
+function readAddress() {
+  const key = new URLSearchParams(location.search).get("game");
+  if (previousParam !== key) {
+    query.value = key ? exactGame(key)?.name ?? "" : "";
+    previousParam = key;
+  }
+  filterGames();
+  revealLinkedRule();
+}
 window.addEventListener("hashchange", revealLinkedRule);
-filterGames();
-revealLinkedRule();
+window.addEventListener("popstate", readAddress);
+window.addEventListener("pageshow", event => { if (event.persisted) readAddress(); });
+readAddress();
 
 for (const rule of auditRules) {
   const card = document.getElementById(rule.id);
   if (!card) continue;
+  const instruction = card.querySelector("p");
+  if (instruction) instruction.textContent = ticketInstruction(rule);
+  const permalink = card.querySelector<HTMLAnchorElement>(".rule-permalink");
+  if (permalink) permalink.setAttribute("aria-label", `此项链接 · ${rule.game} · ${ticketEditions[rule.category].title}`);
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "ticket-trigger";

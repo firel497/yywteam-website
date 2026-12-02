@@ -271,7 +271,18 @@ footer { padding:38px 7vw; display:flex; justify-content:space-between; align-it
   text-underline-offset: .25em;
 }
 .rule-actions { display: flex; gap: 0 1.25rem; flex-wrap: wrap; grid-column: 1 / -1; }
-.audit-directory-link { margin-top: 1rem; }
+.game-departure { margin:24px 0 12px; padding:14px 0; display:flex; align-items:center; gap:14px 20px; flex-wrap:wrap; border-block:1px solid #b9cee12c; }
+.game-departure label { color:#e4ecf8; font-size:15px; font-weight:600; }
+.game-departure-fields { display:flex; gap:6px; max-width:100%; }
+.game-departure select,.game-departure button { min-height:44px; padding:7px 13px; font:inherit; font-size:14px; border:1px solid #92a6bd66; border-radius:7px; }
+.game-departure select { min-width:0; color:#e7edf9; background:#152235; color-scheme:dark; }
+.game-departure button { color:#182638; background:#e4edf6; font-weight:600; cursor:pointer; }
+.game-departure a { margin-left:auto; }
+@media(max-width:680px) {
+  .game-departure { display:grid; grid-template-columns:1fr; gap:5px; }
+  .game-departure-fields select { flex:1; }
+  .game-departure a { margin:0; justify-self:start; }
+}
 .logo-stage img { height: auto; }
 footer p { color: #99a7bb; }
 .menu-button { order: 2; }

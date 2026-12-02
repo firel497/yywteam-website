@@ -5,6 +5,7 @@ import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
 import { EliteProof } from "./EliteProof";
 import { JoinGuide } from "./JoinGuide";
 import { openRuleTicket } from "./rule-ticket";
+import { games } from "./game-index";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -212,7 +213,17 @@ export default function Home() {
         <div className="audit-content">
           <div className="section-label light" data-reveal><span>02</span> AUDIT CENTER</div>
           <div className="audit-heading" data-reveal><div><p>找到你的入口</p><h2>审核中心</h2></div><p>选择考核类别，查看每款游戏的当前标准。未达到条件的玩家也可以加入审核群等待或继续提升。</p></div>
-          <a className="audit-contact-link audit-directory-link" href="/audits/">按游戏搜索全部考核 →</a>
+          <form className="game-departure" action="/audits/#game-compare" method="get">
+            <label htmlFor="home-game">按游戏对照考核</label>
+            <div className="game-departure-fields">
+              <select id="home-game" name="game" defaultValue="" required>
+                <option value="" disabled>选择你玩的游戏</option>
+                {games.map(game => <option key={game.key} value={game.key}>{game.name}</option>)}
+              </select>
+              <button type="submit">查看对照 <span aria-hidden="true">→</span></button>
+            </div>
+            <a className="audit-contact-link" href="/audits/">按游戏搜索全部考核 →</a>
+          </form>
           <div className="audit-switch" role="group" aria-label="审核类型">
             <button className={auditGroup === "entry" ? "active" : ""} aria-pressed={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
             <button className={auditGroup !== "entry" ? "active" : ""} aria-pressed={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
