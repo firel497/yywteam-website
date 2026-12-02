@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
+import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
 import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type TemplateItem } from "./data/elite";
 import { getFaqItems } from "./data/faq";
@@ -44,7 +45,6 @@ function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; act
 export default function Home() {
   const [auditGroup, setAuditGroup] = useState<AuditGroup>("entry");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
   const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
   const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -83,26 +83,6 @@ export default function Home() {
     if (!nextCollection) return;
     setTemplateCollectionId(id);
     setSelectedTemplateId(nextCollection.items[0].id);
-  }
-
-  function copy(value: string, key: string) {
-    setCopied(key);
-    const fallback = () => {
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand("copy");
-      field.remove();
-    };
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(value).catch(fallback);
-    } else {
-      fallback();
-    }
-    window.setTimeout(() => setCopied(null), 1800);
   }
 
   return (
@@ -175,6 +155,7 @@ export default function Home() {
                     <h5>{column.title}</h5>
                     <ul>{column.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   </section>)}
+                  <a className="audit-contact-link" href="#review-group">查看审核群号 <span aria-hidden="true">↓</span></a>
                 </div>
               </details>)}
             </div>
@@ -182,7 +163,12 @@ export default function Home() {
             <div className="audit-grid">
               {rules.map((rule, index) => <details className="audit-card" key={rule.id} data-reveal ref={openDetailsOnMount}>
                 <summary className="audit-game"><span className="audit-index">{String(index + 1).padStart(2, "0")}</span><h4>{rule.game}</h4><span className="audit-toggle" aria-hidden="true">+</span></summary>
-                <div className="audit-conditions"><span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span><ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>{rule.note && <p className="rule-note">注：{rule.note}</p>}</div>
+                <div className="audit-conditions">
+                  <span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span>
+                  <ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
+                  {rule.note && <p className="rule-note">注：{rule.note}</p>}
+                  <a className="audit-contact-link" href="#review-group">查看审核群号 <span aria-hidden="true">↓</span></a>
+                </div>
               </details>)}
             </div>
           )}
@@ -276,8 +262,10 @@ export default function Home() {
         <div className="section-label light" data-reveal><span>07</span> CONTACT</div>
         <div className="contact-heading" data-reveal><p>准备好了吗？</p><h2>下一段旅程，<br />从这里开始。</h2></div>
         <div className="contact-grid">
-          <article data-reveal><span>REVIEW GROUP · 占位信息</span><h3>{contacts.groupName}</h3><p>QQ群号 · {contacts.groupNumber}</p><button onClick={() => copy(contacts.groupNumber, "group")}>{copied === "group" ? "已复制群号 ✓" : "复制审核群号"} <i>↗</i></button></article>
-          <article data-reveal><span>CAPTAIN · 占位信息</span><h3>{contacts.captainName}</h3><p>QQ · {contacts.captainQQ}</p><button onClick={() => copy(contacts.captainQQ, "captain")}>{copied === "captain" ? "已复制 QQ ✓" : "复制队长 QQ"} <i>↗</i></button></article>
+          <ContactCard id="review-group" caption="REVIEW GROUP · 占位信息" name={contacts.groupName}
+            numberLabel="审核群号" value={contacts.groupNumber} />
+          <ContactCard id="captain-contact" caption="CAPTAIN · 占位信息" name={contacts.captainName}
+            numberLabel="队长 QQ" value={contacts.captainQQ} />
         </div>
         <div className="social-showcase" data-reveal>
           <div className="social-showcase-heading"><span>FIND US ONLINE</span><p>关注 YYW 的公开动态与成员展示。</p></div>
