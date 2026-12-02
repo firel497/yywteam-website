@@ -1,4 +1,6 @@
 import { copyContactNumber } from "./copy-number";
+import { auditRules } from "./data/audits";
+import { openRuleTicket } from "./rule-ticket";
 
 const form = document.querySelector<HTMLFormElement>("#rule-search")!;
 const query = document.querySelector<HTMLInputElement>("#game-search")!;
@@ -45,6 +47,18 @@ query.addEventListener("input", filterGames);
 window.addEventListener("hashchange", revealLinkedRule);
 filterGames();
 revealLinkedRule();
+
+for (const rule of auditRules) {
+  const card = document.getElementById(rule.id);
+  if (!card) continue;
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "ticket-trigger";
+  trigger.textContent = "生成条件票";
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", () => openRuleTicket(rule, trigger));
+  card.append(trigger);
+}
 
 for (const card of document.querySelectorAll<HTMLElement>(".directory-contact")) {
   const button = card.querySelector<HTMLButtonElement>("button")!;

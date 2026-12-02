@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
 import { EliteProof } from "./EliteProof";
 import { JoinGuide } from "./JoinGuide";
+import { openRuleTicket } from "./rule-ticket";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -237,6 +238,7 @@ export default function Home() {
                   <div className="rule-actions">
                     <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
                     <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                    <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
                   </div>
                 </div>
               </details>)}
@@ -252,6 +254,7 @@ export default function Home() {
                   <div className="rule-actions">
                     <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
                     <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                    <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
                   </div>
                 </div>
               </details>)}

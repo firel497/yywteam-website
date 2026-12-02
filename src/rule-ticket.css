@@ -1,0 +1,94 @@
+.rule-actions .ticket-trigger, .audit-overview .ticket-trigger {
+  min-height:44px; margin:0; padding:0; border:0; border-radius:0; background:none;
+  cursor:pointer; font:inherit; color:inherit; text-align:left;
+  text-decoration:underline; text-underline-offset:.25em;
+}
+.rule-actions .ticket-trigger { color:#c3d7fa; font-size:12px; }
+.audit-overview .ticket-trigger { margin-inline-start:1.25em; color:#254f85; }
+html:has(.ticket-dialog[open]) { overflow:hidden; }
+.ticket-dialog {
+  margin:auto; padding:0; width:min(810px, calc(100% - 32px)); max-width:none; max-height:92vh; max-height:92dvh;
+  overflow:auto; border:1px solid #becad6; border-radius:20px; color:#142337; background:#edf2f5;
+  box-shadow:0 30px 100px #09131f66; overscroll-behavior:contain;
+  font:16px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.ticket-dialog::backdrop { background:#0b1526b5; }
+.ticket-layout { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr); }
+.ticket-controls {
+  grid-column:2; grid-row:1; position:relative; display:flex; flex-direction:column; align-items:flex-start;
+  justify-content:center; padding:78px 32px 48px; background:linear-gradient(150deg,#fafcfb,#dde6ef);
+}
+.ticket-dialog .ticket-close {
+  position:absolute; top:16px; right:16px; padding:0; width:44px; height:44px; min-height:44px; display:grid; place-items:center;
+  border:1px solid #bcc8d2; border-radius:50%; background:transparent; color:#25384b; font:300 26px/1 sans-serif; cursor:pointer;
+}
+.ticket-dialog .ticket-kicker { margin:0 0 20px; font:600 12px/1.4 Consolas,monospace; letter-spacing:.07em; color:#506579; }
+.ticket-dialog h2 { margin:0; color:#182638; font-size:clamp(27px,3.3vw,44px); line-height:1.1; letter-spacing:-.045em; overflow-wrap:anywhere; }
+.ticket-dialog .ticket-edition { margin:12px 0 0; color:#495f73; font-size:15px; }
+.ticket-tools { width:100%; display:grid; gap:7px; margin-top:38px; }
+.ticket-tools a, .ticket-tools button {
+  display:flex; justify-content:space-between; align-items:center; min-height:44px; margin:0; padding:10px 14px;
+  color:#263b51; font-family:inherit; font-size:15px; font-weight:600; line-height:1.4;
+  background:transparent; border:1px solid #bdcbd6; border-radius:8px; text-decoration:none; cursor:pointer;
+}
+.ticket-tools .ticket-save { color:#f6faff; background:#243a52; border-color:#243a52; }
+.ticket-tools .ticket-source { padding-inline:2px; border:0; text-decoration:underline; text-underline-offset:.25em; }
+.ticket-tools [hidden], .ticket-paper [hidden] { display:none!important; }
+.ticket-dialog .ticket-status { margin:16px 0 0; color:#495c6f; font-size:13px; line-height:1.6; }
+.ticket-dialog :focus-visible { outline:3px solid #3774ba; outline-offset:2px; }
+.ticket-tray {
+  display:flex; flex-direction:column;
+  grid-column:1; grid-row:1; height:clamp(340px,74vh,650px); height:clamp(340px,74dvh,650px);
+  padding:34px clamp(14px,2.2vw,30px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#71869b #1d2c3a;
+  background:repeating-linear-gradient(108deg,#a2bdcb05 0px 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 50% 18%,#536679,#27394a 48%,#192632 92%);
+}
+.ticket-tray:focus-visible { outline-offset:-4px; }
+.ticket-paper { flex:none; position:relative; margin:auto; width:min(100%,420px); }
+.ticket-paper img { display:block; width:100%; height:auto; filter:drop-shadow(0 7px 9px #0b192a77); }
+.ticket-foil {
+  position:absolute; pointer-events:none; top:0; inset-inline:0; aspect-ratio:840/286; opacity:0;
+  background:radial-gradient(ellipse 23% 115% at var(--foil-light,70%) 50%,#d9e6ff70,#badfef32 42%,transparent);
+  mask-image:linear-gradient(100deg,transparent 51%,black 73%); mix-blend-mode:screen; transition:opacity .22s;
+}
+.ticket-dialog[data-ready] .ticket-paper[data-lit] .ticket-foil { opacity:1; }
+.ticket-transcript { padding:24px; border-radius:8px; font-size:16px; color:#24364a; background:#f1f4ef; }
+.ticket-transcript p, .ticket-transcript ul { margin:10px 0; }
+.ticket-transcript ul { list-style:disc; padding-left:1.3em; }
+.ticket-transcript small { display:block; margin-top:18px; }
+.ticket-dialog[data-ready] .ticket-paper { animation:ticket-feed .8s cubic-bezier(.16,.7,.26,1) both; }
+.ticket-dialog[data-ready] .ticket-paper::after {
+  content:""; position:absolute; pointer-events:none; inset:0; opacity:0; border-radius:6px;
+  background:linear-gradient(175deg,transparent 37%,#d6ebfd21 44%,#eaf9ff85 49%,#b3ddf960 50%,transparent 56%);
+  background-size:100% 200%; animation:ticket-expose 1.05s cubic-bezier(.24,.6,.38,1) both;
+}
+@keyframes ticket-feed {
+  from { clip-path:inset(0 0 94%); transform:perspective(900px) rotateX(-7deg) translateY(-10px); transform-origin:50% 0; }
+  to { clip-path:inset(-15px); transform:none; }
+}
+@keyframes ticket-expose {
+  0% { background-position:50% 100%; opacity:0; }
+  12%,67% { opacity:.95; }
+  100% { background-position:50% 0%; opacity:0; }
+}
+@media (max-width:620px) {
+  .ticket-dialog { width:min(450px,calc(100% - 16px)); border-radius:15px; }
+  .ticket-layout { display:flex; flex-direction:column-reverse; }
+  .ticket-controls { padding:13px 16px 15px; }
+  .ticket-dialog .ticket-close { z-index:2; top:9px; right:10px; width:44px; height:44px; border-color:#a4b3bf; }
+  .ticket-dialog .ticket-kicker { margin-bottom:4px; font-size:11px; }
+  .ticket-dialog h2 { padding-right:42px; font-size:22px; }
+  .ticket-dialog .ticket-edition { margin-top:4px; font-size:13px; }
+  .ticket-tools { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:10px; width:auto; }
+  .ticket-tools a,.ticket-tools button { gap:8px; padding:8px 11px; font-size:14px; }
+  .ticket-dialog .ticket-status { margin-top:5px; font-size:12px; }
+  .ticket-tray { height:clamp(150px,54vh,560px); height:clamp(150px,54dvh,560px); padding:22px 14px; }
+  .ticket-paper { width:min(100%,365px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ticket-dialog[data-ready] .ticket-paper,.ticket-dialog[data-ready] .ticket-paper::after { animation:none; }
+  .ticket-foil { display:none; }
+}
+.ticket-dialog[data-still] .ticket-paper,.ticket-dialog[data-still] .ticket-paper::after { animation:none; }
+.ticket-dialog[data-still] .ticket-foil { display:none; }
