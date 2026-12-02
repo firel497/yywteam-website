@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import logo from "./media/yyw-logo.webp";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
 import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
@@ -11,6 +12,14 @@ import { getContactInfo, getSiteStats, getSocialMedia } from "./data/site";
 const nav = [
   ["关于 YYW", "#about"], ["审核中心", "#audits"], ["精英计划", "#elite"], ["加入我们", "#join"], ["联系方式", "#contact"],
 ];
+
+const galleryImages = import.meta.glob<string>("./media/*-{thumb,view}.webp", {
+  eager: true, import: "default", query: "?url&no-inline",
+});
+
+function galleryImage(item: TemplateItem, size: "thumb" | "view") {
+  return galleryImages[`./media/${item.id}-${size}.webp`] ?? (item.kind === "image" ? item.src : undefined);
+}
 
 const groupCopy: Record<AuditGroup, { eyebrow: string; title: string; description: string }> = {
   entry: { eyebrow: "ENTRY AUDIT", title: "入队考核", description: "达成对应游戏中的条件即可申请入队；标注“任一”的项目只需满足其中一项。" },
@@ -32,11 +41,9 @@ function openDetailsOnMount(element: HTMLDetailsElement | null) {
 }
 
 function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; active: boolean; onSelect: () => void }) {
+  const thumbnail = galleryImage(item, "thumb");
   return <button className={active ? "active" : ""} aria-pressed={active} onClick={onSelect}>
-    {item.kind === "video" ? <video src={`${item.src}#t=0.05`} muted playsInline preload="metadata" aria-hidden="true" onLoadedMetadata={(event) => {
-      const video = event.currentTarget;
-      video.currentTime = Number.isFinite(video.duration) && video.duration > 0 ? Math.min(0.05, video.duration / 2) : 0.05;
-    }} onSeeked={(event) => event.currentTarget.pause()} /> : <img src={item.src} alt="" loading="lazy" />}
+    {thumbnail && <img src={thumbnail} alt="" loading="lazy" decoding="async" />}
     <span>{item.label}</span>
     {item.kind === "video" && <em>▶ MOTION</em>}
   </button>;
@@ -45,6 +52,8 @@ function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; act
 export default function Home() {
   const [auditGroup, setAuditGroup] = useState<AuditGroup>("entry");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
   const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -63,12 +72,37 @@ export default function Home() {
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add("is-visible");
-    }), { threshold: 0.12 });
-    items.forEach((item) => observer.observe(item));
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.08 });
+    items.forEach((item) => {
+      if (item.getBoundingClientRect().top < window.innerHeight) item.classList.add("is-visible");
+      else {
+        item.classList.add("will-reveal");
+        observer.observe(item);
+      }
+    });
     return () => observer.disconnect();
   }, [auditGroup]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 681px)");
+    const close = () => setMenuOpen(false);
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", dismissOutside);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,13 +121,19 @@ export default function Home() {
 
   return (
     <main>
-      <header className="site-header">
+      <header className="site-header" ref={header} onKeyDown={event => {
+        if (menuOpen && event.key === "Escape") {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
         <a className="brand-mark" href="#top" aria-label="YYW 首页"><span>YYW</span><i /></a>
-        <nav className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
+        <button className="menu-button" ref={menuButton} onClick={() => setMenuOpen(!menuOpen)}
+          aria-controls="site-nav" aria-expanded={menuOpen} aria-label={menuOpen ? "关闭导航" : "打开导航"}><span /><span /></button>
+        <nav id="site-nav" className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
           {nav.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
         </nav>
         <a className="header-cta" href="#contact">JOIN US <span>↗</span></a>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="打开导航"><span /><span /></button>
       </header>
 
       <section className="hero" id="top">
@@ -110,7 +150,7 @@ export default function Home() {
         </div>
         <div className="logo-stage" data-reveal>
           <div className="logo-halo" />
-          <img src="/brand/YYW_Logo.png" alt="YYW Team 标志" />
+          <img src={logo} width="800" height="800" alt="YYW Team 标志" />
           <p>YOUTHFUL<br />YONDER WONDERS</p>
         </div>
         <div className="hero-stats">
@@ -133,13 +173,14 @@ export default function Home() {
         <div className="audit-content">
           <div className="section-label light" data-reveal><span>02</span> AUDIT CENTER</div>
           <div className="audit-heading" data-reveal><div><p>找到你的入口</p><h2>审核中心</h2></div><p>选择考核类别，查看每款游戏的当前标准。未达到条件的玩家也可以加入审核群等待或继续提升。</p></div>
-          <div className="audit-switch" role="tablist" aria-label="审核类型">
-            <button className={auditGroup === "entry" ? "active" : ""} aria-selected={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
-            <button className={auditGroup !== "entry" ? "active" : ""} aria-selected={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
+          <a className="audit-contact-link audit-directory-link" href="/audits/">按游戏搜索全部考核 →</a>
+          <div className="audit-switch" role="group" aria-label="审核类型">
+            <button className={auditGroup === "entry" ? "active" : ""} aria-pressed={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
+            <button className={auditGroup !== "entry" ? "active" : ""} aria-pressed={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
           </div>
-          {auditGroup !== "entry" && <div className="audit-sub-switch" role="tablist" aria-label="精英考核类型">
-            <button className={auditGroup === "elite-general" ? "active" : ""} aria-selected={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
-            <button className={auditGroup === "elite-special" ? "active" : ""} aria-selected={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
+          {auditGroup !== "entry" && <div className="audit-sub-switch" role="group" aria-label="精英考核类型">
+            <button className={auditGroup === "elite-general" ? "active" : ""} aria-pressed={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
+            <button className={auditGroup === "elite-special" ? "active" : ""} aria-pressed={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
           </div>}
           <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><small>LAST UPDATED · {auditUpdatedAt}</small></div>
           {auditGroup === "elite-special" ? (
@@ -155,7 +196,10 @@ export default function Home() {
                     <h5>{column.title}</h5>
                     <ul>{column.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   </section>)}
-                  <a className="audit-contact-link" href="#review-group">查看审核群号 <span aria-hidden="true">↓</span></a>
+                  <div className="rule-actions">
+                    <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
+                    <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                  </div>
                 </div>
               </details>)}
             </div>
@@ -167,7 +211,10 @@ export default function Home() {
                   <span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span>
                   <ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   {rule.note && <p className="rule-note">注：{rule.note}</p>}
-                  <a className="audit-contact-link" href="#review-group">查看审核群号 <span aria-hidden="true">↓</span></a>
+                  <div className="rule-actions">
+                    <a className="audit-contact-link" href="#review-group">查看审核群号 ↓</a>
+                    <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                  </div>
                 </div>
               </details>)}
             </div>
@@ -204,13 +251,16 @@ export default function Home() {
           <div><p>YYW ELITE IDENTITY</p><h2>每一版头像，<br />都是一次被看见的开始。</h2></div>
           <p>从经典动态版本到现行设计，头像模板记录着 YYW 对成员身份表达的持续探索。</p>
         </div>
-        <div className="template-tabs" role="tablist" aria-label="头像模板版本" data-reveal>
-          {templateCollections.map((collection) => <button key={collection.id} role="tab" aria-selected={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
+        <div className="template-tabs" role="group" aria-label="头像模板版本" data-reveal>
+          {templateCollections.map((collection) => <button key={collection.id} aria-pressed={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
         </div>
         <div className="template-showcase" data-reveal>
           <figure className="template-stage">
             <div className="template-media-frame">
-              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} src={selectedTemplate.src} muted loop playsInline controls autoPlay={!reduceMotion} preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> : <img src={selectedTemplate.src} alt={`${selectedTemplate.label} 精英头像展示`} loading="lazy" decoding="async" />}
+              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} src={selectedTemplate.src}
+                poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!reduceMotion}
+                preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> :
+                <img src={galleryImage(selectedTemplate, "view")} alt={`${selectedTemplate.label} 精英头像展示`} loading="lazy" decoding="async" />}
             </div>
           </figure>
           <aside className="template-browser">
