@@ -1,15 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { GalleryPrint, OrbitSeal, ScoreLines } from "./ScoreMotion";
+import { EliteProof } from "./EliteProof";
+import { JoinGuide } from "./JoinGuide";
+import { openRuleTicket } from "./rule-ticket";
+import { games, preparationUrl } from "./game-index";
+import { ticketInstruction } from "./ticket-content";
 import { AuditBackground, type AuditTheme } from "./components/AuditBackground";
+import { ContactCard } from "./components/ContactCard";
 import { auditUpdatedAt, getAuditRules, type AuditGroup } from "./data/audits";
 import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type TemplateItem } from "./data/elite";
-import { getFaqItems } from "./data/faq";
+import { FaqAnswers } from "./FaqAnswers";
 import { getContactInfo, getSiteStats, getSocialMedia } from "./data/site";
 
 const nav = [
   ["关于 YYW", "#about"], ["审核中心", "#audits"], ["精英计划", "#elite"], ["加入我们", "#join"], ["联系方式", "#contact"],
 ];
+
+const galleryImages = import.meta.glob<string>("./media/*-{thumb,view}.webp", {
+  eager: true, import: "default", query: "?url&no-inline",
+});
+
+function galleryImage(item: TemplateItem, size: "thumb" | "view") {
+  return galleryImages[`./media/${item.id}-${size}.webp`] ?? (item.kind === "image" ? item.src : undefined);
+}
 
 const groupCopy: Record<AuditGroup, { eyebrow: string; title: string; description: string }> = {
   entry: { eyebrow: "ENTRY AUDIT", title: "入队考核", description: "达成对应游戏中的条件即可申请入队；标注“任一”的项目只需满足其中一项。" },
@@ -31,11 +46,9 @@ function openDetailsOnMount(element: HTMLDetailsElement | null) {
 }
 
 function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; active: boolean; onSelect: () => void }) {
+  const thumbnail = galleryImage(item, "thumb");
   return <button className={active ? "active" : ""} aria-pressed={active} onClick={onSelect}>
-    {item.kind === "video" ? <video src={`${item.src}#t=0.05`} muted playsInline preload="metadata" aria-hidden="true" onLoadedMetadata={(event) => {
-      const video = event.currentTarget;
-      video.currentTime = Number.isFinite(video.duration) && video.duration > 0 ? Math.min(0.05, video.duration / 2) : 0.05;
-    }} onSeeked={(event) => event.currentTarget.pause()} /> : <img src={item.src} alt="" loading="lazy" />}
+    {thumbnail && <img src={thumbnail} alt="" loading="lazy" decoding="async" />}
     <span>{item.label}</span>
     {item.kind === "video" && <em>▶ MOTION</em>}
   </button>;
@@ -44,17 +57,28 @@ function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; act
 export default function Home() {
   const [auditGroup, setAuditGroup] = useState<AuditGroup>("entry");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
   const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const galleryStage = useRef<HTMLElement>(null);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(() => {
+    try { return localStorage.getItem("yyw-motion-paused") === "yes"; } catch { return false; }
+  });
+  const still = reduceMotion || paused;
+  const stageVideo = useRef<HTMLVideoElement>(null);
+  useEffect(() => { if (still) stageVideo.current?.pause(); }, [still]);
+  function toggleMotion() {
+    setPaused(!paused);
+    try { localStorage.setItem("yyw-motion-paused", paused ? "no" : "yes"); } catch { /* Storage is optional. */ }
+  }
   const stats = getSiteStats();
   const contacts = getContactInfo();
   const socialMedia = getSocialMedia();
   const rules = getAuditRules(auditGroup);
   const auditTheme = auditThemeByGroup[auditGroup];
   const benefits = getEliteBenefits();
-  const faqItems = getFaqItems();
   const templateCollections = getTemplateCollections();
   const templateCollection = templateCollections.find((collection) => collection.id === templateCollectionId) ?? templateCollections[0];
   const selectedTemplate = templateCollection.items.find((item) => item.id === selectedTemplateId) ?? templateCollection.items[0];
@@ -63,12 +87,37 @@ export default function Home() {
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add("is-visible");
-    }), { threshold: 0.12 });
-    items.forEach((item) => observer.observe(item));
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.08 });
+    items.forEach((item) => {
+      if (item.getBoundingClientRect().top < window.innerHeight) item.classList.add("is-visible");
+      else {
+        item.classList.add("will-reveal");
+        observer.observe(item);
+      }
+    });
     return () => observer.disconnect();
   }, [auditGroup]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 681px)");
+    const close = () => setMenuOpen(false);
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", dismissOutside);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,49 +127,64 @@ export default function Home() {
     return () => media.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    let frame = 0;
+    function followAvatarLink() {
+      cancelAnimationFrame(frame);
+      if (!location.hash.startsWith("#avatar-")) return;
+      const id = location.hash.slice("#avatar-".length);
+      const collection = templateCollections.find(group => group.items.some(item => item.id === id));
+      if (!collection) return;
+      setTemplateCollectionId(collection.id);
+      setSelectedTemplateId(id);
+      frame = requestAnimationFrame(() => {
+        galleryStage.current?.focus({preventScroll:true});
+        galleryStage.current?.scrollIntoView({block:"start", behavior:"instant"});
+      });
+    }
+    // On a cold load the browser can resolve the fragment before React has
+    // mounted its target. Same-page links already get native scrolling.
+    const landing = document.getElementById(location.hash.slice(1));
+    if (location.hash.startsWith("#avatar-")) followAvatarLink();
+    else if (landing && window.scrollY === 0) frame = requestAnimationFrame(() => {
+      landing.scrollIntoView({block:"start", behavior:"instant"});
+    });
+    window.addEventListener("hashchange", followAvatarLink);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange",followAvatarLink); };
+  }, [templateCollections]);
+
+  function selectGalleryItem(id: string) {
+    setSelectedTemplateId(id);
+    if (location.hash.startsWith("#avatar-")) history.replaceState(history.state, "", "#avatar-" + id);
+  }
   function selectTemplateCollection(id: TemplateCollection["id"]) {
     const nextCollection = templateCollections.find((collection) => collection.id === id);
     if (!nextCollection) return;
     setTemplateCollectionId(id);
-    setSelectedTemplateId(nextCollection.items[0].id);
-  }
-
-  function copy(value: string, key: string) {
-    setCopied(key);
-    const fallback = () => {
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand("copy");
-      field.remove();
-    };
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(value).catch(fallback);
-    } else {
-      fallback();
-    }
-    window.setTimeout(() => setCopied(null), 1800);
+    selectGalleryItem(nextCollection.items[0].id);
   }
 
   return (
-    <main>
-      <header className="site-header">
+    <main data-motion={still ? "still" : "play"}>
+      <header className="site-header" ref={header} onKeyDown={event => {
+        if (menuOpen && event.key === "Escape") {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
         <a className="brand-mark" href="#top" aria-label="YYW 首页"><span>YYW</span><i /></a>
-        <nav className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
+        <button className="menu-button" ref={menuButton} onClick={() => setMenuOpen(!menuOpen)}
+          aria-controls="site-nav" aria-expanded={menuOpen} aria-label={menuOpen ? "关闭导航" : "打开导航"}><span /><span /></button>
+        <nav id="site-nav" className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
           {nav.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
         </nav>
         <a className="header-cta" href="#contact">JOIN US <span>↗</span></a>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="打开导航"><span /><span /></button>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-art" aria-hidden="true" />
         <div className="hero-frost" aria-hidden="true" />
         <div className="hero-grid" aria-hidden="true" />
-        <div className="orb orb-one" aria-hidden="true" /><div className="orb orb-two" aria-hidden="true" /><div className="orb orb-three" aria-hidden="true" />
         <div className="hero-copy" data-reveal>
           <div className="status-pill"><i /> YYW 正在重启 <span>REBUILDING · 2026</span></div>
           <p className="hero-kicker">YOUTHFUL YONDER WONDERS</p>
@@ -128,11 +192,7 @@ export default function Home() {
           <p className="hero-intro">综合型音游战队与玩家社群。我们相信实力不只存在于排名里，也存在于每一次被看见、被连接和继续成长的机会中。</p>
           <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <span>↓</span></a><a className="button button-ghost" href="#join">加入 YYW <span>↗</span></a></div>
         </div>
-        <div className="logo-stage" data-reveal>
-          <div className="logo-halo" />
-          <img src="/brand/YYW_Logo.png" alt="YYW Team 标志" />
-          <p>YOUTHFUL<br />YONDER WONDERS</p>
-        </div>
+        <OrbitSeal paused={paused} reduced={reduceMotion} onPause={toggleMotion} />
         <div className="hero-stats">
           {stats.map((stat, i) => <div key={stat.label}><small>0{i + 1}</small><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
         </div>
@@ -145,7 +205,7 @@ export default function Home() {
           <h2 data-reveal>不只是一支战队。<br /><span>是彼此看见的地方。</span></h2>
           <div className="about-copy" data-reveal><p>YYW 成立于 2023 年 12 月 9 日，从零资源开始，逐渐连接起数百位来自不同音游的玩家、创作者与高水平成员。</p><p>我们重视竞技，也同样重视社交、归属与成长。现在，YYW 正在重新出发，为更多尚未被看见的人留下一块可以发光的位置。</p><div className="about-tags"><span>综合型战队</span><span>玩家社群</span><span>创作与展示</span></div></div>
         </div>
-        <div className="statement" data-reveal><span>OUR DIRECTION</span><p>保持好奇，彼此连接，<br />一起走向更远的地方。</p><i>YYW / 2026</i></div>
+        <div className="statement" data-reveal><ScoreLines mode="statement" still={still} /><span>OUR DIRECTION</span><p>保持好奇，彼此连接，<br />一起走向更远的地方。</p><i>YYW / 2026</i></div>
       </section>
 
       <section className="audits section" id="audits" data-audit-theme={auditTheme}>
@@ -153,15 +213,26 @@ export default function Home() {
         <div className="audit-content">
           <div className="section-label light" data-reveal><span>02</span> AUDIT CENTER</div>
           <div className="audit-heading" data-reveal><div><p>找到你的入口</p><h2>审核中心</h2></div><p>选择考核类别，查看每款游戏的当前标准。未达到条件的玩家也可以加入审核群等待或继续提升。</p></div>
-          <div className="audit-switch" role="tablist" aria-label="审核类型">
-            <button className={auditGroup === "entry" ? "active" : ""} aria-selected={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
-            <button className={auditGroup !== "entry" ? "active" : ""} aria-selected={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
+          <form className="game-departure" action="/audits/#game-compare" method="get">
+            <label htmlFor="home-game">按游戏对照考核</label>
+            <div className="game-departure-fields">
+              <select id="home-game" name="game" defaultValue="" required>
+                <option value="" disabled>选择你玩的游戏</option>
+                {games.map(game => <option key={game.key} value={game.key}>{game.name}</option>)}
+              </select>
+              <button type="submit">查看对照 <span aria-hidden="true">→</span></button>
+            </div>
+            <a className="audit-contact-link" href="/audits/">按游戏搜索全部考核 →</a>
+          </form>
+          <div className="audit-switch" role="group" aria-label="审核类型">
+            <button className={auditGroup === "entry" ? "active" : ""} aria-pressed={auditGroup === "entry"} onClick={() => setAuditGroup("entry")}>入队考核</button>
+            <button className={auditGroup !== "entry" ? "active" : ""} aria-pressed={auditGroup !== "entry"} onClick={() => setAuditGroup("elite-general")}>精英考核</button>
           </div>
-          {auditGroup !== "entry" && <div className="audit-sub-switch" role="tablist" aria-label="精英考核类型">
-            <button className={auditGroup === "elite-general" ? "active" : ""} aria-selected={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
-            <button className={auditGroup === "elite-special" ? "active" : ""} aria-selected={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
+          {auditGroup !== "entry" && <div className="audit-sub-switch" role="group" aria-label="精英考核类型">
+            <button className={auditGroup === "elite-general" ? "active" : ""} aria-pressed={auditGroup === "elite-general"} onClick={() => setAuditGroup("elite-general")}>综合考核</button>
+            <button className={auditGroup === "elite-special" ? "active" : ""} aria-pressed={auditGroup === "elite-special"} onClick={() => setAuditGroup("elite-special")}>单项考核</button>
           </div>}
-          <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><small>LAST UPDATED · {auditUpdatedAt}</small></div>
+          <div className="audit-meta" data-reveal><div><span>{groupCopy[auditGroup].eyebrow}</span><h3>{groupCopy[auditGroup].title}</h3></div><p>{groupCopy[auditGroup].description}</p><div className="audit-signature"><ScoreLines mode={auditTheme} still={still} /><small>LAST UPDATED · {auditUpdatedAt}</small></div></div>
           {auditGroup === "elite-special" ? (
             <div className="special-audit-list">
               {rules.map((rule, index) => <details className="special-audit-panel" key={rule.id} data-reveal ref={openDetailsOnMount}>
@@ -175,6 +246,11 @@ export default function Home() {
                     <h5>{column.title}</h5>
                     <ul>{column.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
                   </section>)}
+                  <div className="rule-actions">
+                    <a className="audit-contact-link" href={preparationUrl(rule)}>入群准备单</a>
+                    <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                    <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
+                  </div>
                 </div>
               </details>)}
             </div>
@@ -182,7 +258,16 @@ export default function Home() {
             <div className="audit-grid">
               {rules.map((rule, index) => <details className="audit-card" key={rule.id} data-reveal ref={openDetailsOnMount}>
                 <summary className="audit-game"><span className="audit-index">{String(index + 1).padStart(2, "0")}</span><h4>{rule.game}</h4><span className="audit-toggle" aria-hidden="true">+</span></summary>
-                <div className="audit-conditions"><span className="condition-label">{rule.matchMode === "any" ? "满足任一条件" : "通过条件"}</span><ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>{rule.note && <p className="rule-note">注：{rule.note}</p>}</div>
+                <div className="audit-conditions">
+                  <span className="condition-label">{ticketInstruction(rule)}</span>
+                  <ul>{rule.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul>
+                  {rule.note && <p className="rule-note">注：{rule.note}</p>}
+                  <div className="rule-actions">
+                    <a className="audit-contact-link" href={preparationUrl(rule)}>入群准备单</a>
+                    <a className="audit-contact-link" href={"/audits/#" + rule.id}>此项链接</a>
+                    <button type="button" className="ticket-trigger" aria-haspopup="dialog" onClick={event => openRuleTicket(rule, event.currentTarget)}>生成条件票</button>
+                  </div>
+                </div>
               </details>)}
             </div>
           )}
@@ -199,9 +284,9 @@ export default function Home() {
             <h2>让努力被看见，<br /><span>也让作品走向更远。</span></h2>
             <div className="elite-intro-copy">
               <p>YYW 的精英身份不只代表成绩，也意味着更多创作、表达和被看见的机会。</p>
-              <span>GROW · CREATE · BE SEEN</span>
             </div>
           </div>
+          <EliteProof still={still} />
           <div className="benefit-list">
             {benefits.map((benefit, index) => <article key={benefit.id} data-reveal>
               <span className="benefit-index">{String(index + 1).padStart(2, "0")}</span>
@@ -218,13 +303,16 @@ export default function Home() {
           <div><p>YYW ELITE IDENTITY</p><h2>每一版头像，<br />都是一次被看见的开始。</h2></div>
           <p>从经典动态版本到现行设计，头像模板记录着 YYW 对成员身份表达的持续探索。</p>
         </div>
-        <div className="template-tabs" role="tablist" aria-label="头像模板版本" data-reveal>
-          {templateCollections.map((collection) => <button key={collection.id} role="tab" aria-selected={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
+        <div className="template-tabs" role="group" aria-label="头像模板版本" data-reveal>
+          {templateCollections.map((collection) => <button key={collection.id} aria-pressed={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
         </div>
         <div className="template-showcase" data-reveal>
-          <figure className="template-stage">
+          <figure className="template-stage" id={"avatar-" + selectedTemplate.id} ref={galleryStage} tabIndex={-1} aria-label={selectedTemplate.label + " 头像预览"}>
             <div className="template-media-frame">
-              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} src={selectedTemplate.src} muted loop playsInline controls autoPlay={!reduceMotion} preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> : <img src={selectedTemplate.src} alt={`${selectedTemplate.label} 精英头像展示`} loading="lazy" decoding="async" />}
+              {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} ref={stageVideo} src={selectedTemplate.src}
+                poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!still}
+                preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> :
+                <GalleryPrint src={galleryImage(selectedTemplate, "view") ?? selectedTemplate.src} label={`${selectedTemplate.label} 精英头像展示`} still={still} />}
             </div>
           </figure>
           <aside className="template-browser">
@@ -233,13 +321,13 @@ export default function Home() {
             {templateCollection.id === "v2" ? <div className="template-thumb-groups">
               <section className="template-thumbnail-group">
                 <div className="template-group-label"><span>静态头像</span><i /><small>STATIC · {staticTemplates.length}</small></div>
-                <div className="template-thumbnails">{staticTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+                <div className="template-thumbnails">{staticTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>
               </section>
               <section className="template-thumbnail-group">
                 <div className="template-group-label"><span>动态头像</span><i /><small>MOTION · {motionTemplates.length}</small></div>
-                <div className="template-thumbnails">{motionTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>
+                <div className="template-thumbnails">{motionTemplates.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>
               </section>
-            </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => setSelectedTemplateId(item.id)} />)}</div>}
+            </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={() => selectGalleryItem(item.id)} />)}</div>}
           </aside>
         </div>
         <p className="template-archive-note">V1 / V1.5 / V1.75 已停止使用，暂不纳入当前模板展示。</p>
@@ -248,10 +336,8 @@ export default function Home() {
       <section className="join section" id="join">
         <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
         <div className="join-heading" data-reveal><p>从了解，到成为我们的一员。</p><h2>五步加入 YYW</h2></div>
-        <div className="steps">
-          {[ ["01","查看条件","找到你所玩游戏的入队考核标准。"], ["02","加入审核群","通过公开群号搜索并加入审核群。"], ["03","提交成绩","按群内说明提交截图或完成审核。"], ["04","等待审核","管理员确认成绩并告知审核结果。"], ["05","正式加入","通过后，由管理员邀请进入正式群。"] ].map(([num,title,text]) => <article key={num} data-reveal><span>{num}</span><div className="step-dot" /><h3>{title}</h3><p>{text}</p></article>)}
-        </div>
-        <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。</p>
+        <JoinGuide still={still} />
+        <p className="join-note">未达到条件？你仍可以留在审核群等待、候补，或继续提升。正式群号不会公开，仅在审核通过后邀请加入。 <a href="#faq-not-qualified">查看候补说明 →</a></p>
       </section>
 
       <section className="faq section" id="faq">
@@ -262,12 +348,7 @@ export default function Home() {
             <h2>加入之前，<br />你可能还想知道。</h2>
             <div><p>这里整理了关于加入、审核与精英权益的常见问题。具体审核提交方式仍以审核群内说明为准。</p><a href="#contact">还有疑问？联系 YYW <span>↗</span></a></div>
           </div>
-          <div className="faq-list">
-            {faqItems.map((item, index) => <details className="faq-item" key={item.id} ref={index === 0 ? openDetailsOnMount : undefined} data-reveal>
-              <summary><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.question}</h3><i aria-hidden="true">+</i></summary>
-              <div className="faq-answer"><p>{item.answer}</p></div>
-            </details>)}
-          </div>
+          <FaqAnswers />
         </div>
       </section>
 
@@ -276,8 +357,10 @@ export default function Home() {
         <div className="section-label light" data-reveal><span>07</span> CONTACT</div>
         <div className="contact-heading" data-reveal><p>准备好了吗？</p><h2>下一段旅程，<br />从这里开始。</h2></div>
         <div className="contact-grid">
-          <article data-reveal><span>REVIEW GROUP · 占位信息</span><h3>{contacts.groupName}</h3><p>QQ群号 · {contacts.groupNumber}</p><button onClick={() => copy(contacts.groupNumber, "group")}>{copied === "group" ? "已复制群号 ✓" : "复制审核群号"} <i>↗</i></button></article>
-          <article data-reveal><span>CAPTAIN · 占位信息</span><h3>{contacts.captainName}</h3><p>QQ · {contacts.captainQQ}</p><button onClick={() => copy(contacts.captainQQ, "captain")}>{copied === "captain" ? "已复制 QQ ✓" : "复制队长 QQ"} <i>↗</i></button></article>
+          <ContactCard id="review-group" caption="REVIEW GROUP · 占位信息" name={contacts.groupName}
+            numberLabel="审核群号" value={contacts.groupNumber} />
+          <ContactCard id="captain-contact" caption="CAPTAIN · 占位信息" name={contacts.captainName}
+            numberLabel="队长 QQ" value={contacts.captainQQ} />
         </div>
         <div className="social-showcase" data-reveal>
           <div className="social-showcase-heading"><span>FIND US ONLINE</span><p>关注 YYW 的公开动态与成员展示。</p></div>
