@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import "./edition.css";
+import "./orbit.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

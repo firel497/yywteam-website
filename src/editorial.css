@@ -60,9 +60,9 @@
   background: repeating-linear-gradient(105deg, transparent 0 3px,#6d849d14 3px 4px);
 }
 .proof-imprint > div { display: flex; align-items: baseline; gap: .7em; }
-.proof-imprint span { font: italic 400 clamp(28px,3vw,43px)/1 Georgia,serif; letter-spacing: -.07em; }
+.proof-imprint span { font: italic 800 clamp(28px,3vw,43px)/1 var(--type); letter-spacing: -.07em; }
 .proof-imprint strong { font-size: clamp(12px,1.2vw,17px); font-weight: 550; letter-spacing: .08em; }
-.proof-rosette { width: 50px; height: 50px; flex: 0 0 auto; color: #405375; }
+.proof-imprint .crest { width: 46px; height: 48px; flex: 0 0 auto; color: #405375; }
 .proof-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 10px auto 0; color:#c1cde0; }
 .proof-choose { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid #7386aa69; border-radius: 8px; }
 .proof-choose button {
@@ -142,7 +142,7 @@ main[data-motion="play"] .route-map.unfolded .route-ink {
   .proof-caption { gap: 0 10px; }
   .proof-hint { flex-basis: 100%; order: 2; text-align: center; margin-top: 5px; }
   .proof-imprint { min-height: 53px; }
-  .proof-rosette { width: 39px; height: 39px; }
+  .proof-imprint .crest { width: 39px; height: 39px; }
   .elite-program .benefit-list article { grid-template-columns: 22px minmax(0,1fr); }
   .route-sheet { padding-inline: 12px; }
 }

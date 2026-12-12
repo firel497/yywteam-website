@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Exposure } from "./OrbitSky";
 import logo from "./media/yyw-logo.webp";
 import type { Camera } from "./foil.worker";
 import "./score.css";
@@ -15,8 +16,10 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
   const refresh = useRef<(() => void) | null>(null);
   const [available, setAvailable] = useState(false);
   const [pulse, setPulse] = useState(0);
+  const [exposing, setExposing] = useState(false);
   useEffect(() => {
     playback.current = !paused && !reduced;
+    if (!playback.current) setExposing(false);
     refresh.current?.();
   }, [paused, reduced]);
   useEffect(() => {
@@ -26,12 +29,16 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
     let ready = false, busy = false, displayed = false, pixels = 600;
     let visible = false, frame = 0, clock = 0, last = 0, spin = 0, start = -turnLength, baseSpin = 0;
     let x = 0, y = 0, targetX = 0, targetY = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const compact = window.matchMedia("(max-width: 680px)");
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let attempted = false;
     let camera: Camera = [rest.x,rest.y,rest.z,.4];
     function draw() {
-      if (!ready || busy || !worker) return;
+      // Observer and React updates may arrive a frame after a fast scroll
+      // or a system preference change. Don't submit a stale GPU frame.
+      if (!ready || busy || !worker || !playback.current || reducedMotion.matches || document.hidden) return;
+      if (window.scrollY && root!.getBoundingClientRect().bottom <= 0) return;
       busy = true;
       worker.postMessage({ pose: camera, size: pixels });
     }
@@ -63,7 +70,7 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
       if (!ready || !visible || document.hidden || !playback.current) return;
       const step = compact.matches ? 1000 / 24 : 1000 / 36;
       if (!last || now - last >= step - 1) {
-        const dt = last ? Math.min((now - last) / 1000, .09) : 0;
+        const dt = last ? Math.min((now - last) / 1000, .25) : 0;
         last = now;
         clock += dt;
         const follow = 1 - Math.exp(-dt * 7);
@@ -71,11 +78,13 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
         y += (targetY - y) * follow;
         const t = Math.max(0, Math.min(1, (clock - start) / turnLength));
         const ease = t * t * (3 - 2 * t);
-        spin = start < 0 ? 0 : baseSpin + tau * ease;
+        // A repeat click starts from the current angle and always lands face-on.
+        const landing = baseSpin > tau * .45 ? 2 * tau : tau;
+        spin = start < 0 ? 0 : baseSpin + (landing - baseSpin) * ease;
         const opening = Math.sin(Math.PI * Math.min(1, clock / 3.9)) ** 2;
         camera = [rest.x + .19 * Math.sin(clock * .28) - opening * .20 + y * .24,
-          rest.y + .42 * Math.sin(clock * .21) + opening * .84 + x * .34 + spin,
-          rest.z + .09 * Math.sin(clock * .24) + opening * .11, clock * .82 + .4 + spin * .42];
+          rest.y + .42 * Math.sin(clock * .21) + opening * .37 + x * .34 + spin,
+          rest.z + .09 * Math.sin(clock * .24) + opening * .25, clock * .82 + .4 + spin * .42];
         draw();
       }
       frame = requestAnimationFrame(paint);
@@ -119,6 +128,7 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
   const animated = !paused && !reduced;
   return <div className="seal-stage" ref={stage}>
     <div className="seal-object">
+      {animated && exposing && <Exposure key={"light"+pulse} onEnd={() => setExposing(false)} />}
       <div className="seal-aura" />
       <svg className="seal-dial" viewBox="0 0 400 400" fill="none" aria-hidden="true">
         <circle cx="200" cy="200" r="184" stroke="currentColor" strokeWidth=".55" />
@@ -131,9 +141,9 @@ export function OrbitSeal({ paused, reduced }: { paused: boolean; reduced: boole
         <div className="seal-surface" ref={surfaceHost} aria-hidden="true" />
       </div>
       {animated && pulse > 0 && <i key={pulse} className="seal-pulse" aria-hidden="true" />}
-      {animated && <button type="button" className="seal-hit" aria-label="让队徽环带回旋一次" onClick={() => { impulse.current?.(); setPulse(n => n + 1); }} />}
+      {animated && <button type="button" className="seal-hit" aria-label="让队徽环带回旋一次" onClick={() => { impulse.current?.(); setExposing(true); setPulse(n => n + 1); }} />}
     </div>
-    {animated && <span className="seal-hint" aria-hidden="true">点击队徽回旋</span>}
+    {animated && <span className="seal-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="17" height="17"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>点击队徽回旋</span>}
   </div>;
 }
 

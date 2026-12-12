@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Crest } from "./OrbitSky";
 import atlas from "./elite-lenticular.webp";
 import { getTemplateCollections } from "./data/elite";
 import "./editorial.css";
@@ -40,14 +41,6 @@ function drawFacets(ctx: CanvasRenderingContext2D, image: HTMLImageElement, posi
     ctx.fillStyle = `rgba(220,239,255,${gleam*.68})`;
     ctx.fillRect(dx + split - .6, 0, 1, size);
   }
-}
-
-function Rosette() {
-  return <svg className="proof-rosette" viewBox="-60 -60 120 120" fill="none" aria-hidden="true">
-    {Array.from({ length: 19 }, (_, i) =>
-      <ellipse key={i} rx="48" ry="16" transform={`rotate(${i * 180 / 19})`} stroke="currentColor" strokeWidth=".8" />)}
-    <circle r="54" stroke="currentColor" strokeWidth=".75" strokeDasharray="1 2.5" />
-  </svg>;
 }
 
 export function EliteProof({ still }: { still: boolean }) {
@@ -147,7 +140,10 @@ export function EliteProof({ still }: { still: boolean }) {
     for (const key of ["--yaw", "--pitch", "--shine"]) plate.current?.style.removeProperty(key);
   }
   const face = editions[edition];
-  return <figure className="proof" aria-label="精英头像三版光栅卡">
+  return <figure className="proof" data-edition={face.version} aria-label="精英头像三版光栅卡">
+    <div className="proof-scenery" aria-hidden="true">
+      {editions.map(item => <img key={item.sample} src={atlas} loading="lazy" alt="" data-active={item.version === face.version} />)}
+    </div>
     <div className="proof-platen" ref={plate}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -166,7 +162,7 @@ export function EliteProof({ still }: { still: boolean }) {
             style={{transform:`translateX(${-100*edition/editions.length}%)`}} />}
           <canvas ref={canvas} aria-hidden="true" />
         </div>
-        <div className="proof-imprint"><div><span>{face.version}</span><strong>{face.title}</strong></div><Rosette /></div>
+        <div className="proof-imprint"><div><span>{face.version}</span><strong>{face.title}</strong></div><Crest /></div>
       </div>
     </div>
     <figcaption className="proof-caption">
@@ -175,7 +171,7 @@ export function EliteProof({ still }: { still: boolean }) {
           aria-label={`展示 ${item.version} 头像`} onClick={() => choose(i)}>{item.version}</button>)}
       </div>
       <span className="proof-hint">左右拖动卡面换版</span>
-      <a href={`#avatar-${face.sample}`}>在展廊查看 {face.version}</a>
+      <a href={`#avatar-${face.sample}`}>在图册查看 {face.version}</a>
     </figcaption>
   </figure>;
 }

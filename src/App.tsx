@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Wordmark, Arrow, Sky, Crest } from "./OrbitSky";
 import { GalleryPrint, OrbitSeal } from "./ScoreMotion";
 import { AuditDesk } from "./AuditDesk";
+import { Screening } from "./Screening";
 import { PrintComparison } from "./PrintComparison";
 import { EliteProof } from "./EliteProof";
 import { JoinGuide } from "./JoinGuide";
@@ -32,6 +34,7 @@ function TemplateThumbnail({ item, active, onSelect }: { item: TemplateItem; act
 }
 
 export default function Home() {
+  const [screening, setScreening] = useState<TemplateItem | null>(null);
   const [comparison, setComparison] = useState<TemplateItem | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -45,6 +48,8 @@ export default function Home() {
     try { return localStorage.getItem("yyw-motion-paused") === "yes"; } catch { return false; }
   });
   const still = reduceMotion || paused;
+  const [opened, setOpened] = useState(still);
+  useEffect(() => { if (still) setOpened(true); }, [still]);
   const stageVideo = useRef<HTMLVideoElement>(null);
   useEffect(() => { if (still) stageVideo.current?.pause(); }, [still]);
   function toggleMotion() {
@@ -150,7 +155,10 @@ export default function Home() {
         if (link.hash === "#" + current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      if (header.current) header.current.dataset.onCover = String(current === "top");
+      if (header.current) {
+        header.current.dataset.onCover = String(scrollY < 32);
+        header.current.style.setProperty("--progress", String(scrollY / Math.max(1,document.documentElement.scrollHeight - innerHeight)));
+      }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -192,7 +200,7 @@ export default function Home() {
           menuButton.current?.focus();
         }
       }}>
-        <a className="brand-mark" href="#top" aria-label="YYW 首页" onClick={() => setMenuOpen(false)}><span>YYW</span><i /></a>
+        <a className="brand-mark" href="#top" aria-label="YYW 首页" onClick={() => setMenuOpen(false)}><Wordmark /></a>
         <button className="menu-button" ref={menuButton} onClick={() => setMenuOpen(!menuOpen)}
           aria-controls="site-nav" aria-expanded={menuOpen} aria-label={menuOpen ? "关闭导航" : "打开导航"}><span /><span /></button>
         <nav id="site-nav" className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
@@ -206,29 +214,30 @@ export default function Home() {
         <a className="header-cta" href="#contact" onClick={() => setMenuOpen(false)}>联系战队 <span aria-hidden="true">↗</span></a>
       </header>
 
-      <section className="hero" id="top">
-        <div className="hero-art" aria-hidden="true" />
+      <section className="hero" id="top" data-opened={opened || undefined}>
+        <div className="hero-art" aria-hidden="true" onAnimationEnd={() => setOpened(true)} />
         <div className="hero-wash" aria-hidden="true" />
+        <Sky />
         <div className="hero-identity">
           <p className="hero-kicker">Youthful Yonder Wonders</p>
-          <h1 aria-label="YYW Team"><span>YYW</span><em>Team</em></h1>
+          <h1 aria-label="YYW Team"><span><Wordmark /></span><em>TEAM</em></h1>
         </div>
         <div className="hero-message">
-          <p className="hero-lede">综合型音游战队与玩家社群。</p>
-          <p className="hero-intro">我们相信实力不只存在于排名里，也存在于每一次被看见、被连接和继续成长的机会中。</p>
-          <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <span aria-hidden="true">↓</span></a><a className="button button-ghost" href="#join">加入 YYW <span aria-hidden="true">↗</span></a></div>
+          <p className="hero-lede">综合型音游战队<span>与玩家社群</span></p>
+          <p className="hero-intro">从第一次通关，到下一次刷新纪录。<br />在 YYW，遇见和你一样热爱音游的人。</p>
+          <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <Arrow down /></a><a className="button button-ghost" href="#join">加入 YYW <Arrow /></a></div>
         </div>
         <OrbitSeal paused={paused} reduced={reduceMotion} />
         <div className="hero-ledger">
           <div className="ledger-stats">{stats.map(stat => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.caption}</span></div>)}</div>
-          <a href="#about">认识 YYW <span aria-hidden="true">↓</span></a>
+          <a href="#about">认识 YYW <Arrow down /></a>
         </div>
       </section>
 
       <section className="about section" id="about">
         <div className="section-label"><span>01</span> ABOUT YYW</div>
         <div className="community-spread">
-          <div className="community-story">
+          <div className="community-story" data-reveal>
             <h2>不只是一支战队。<br /><em>是彼此看见的地方。</em></h2>
             <p>2023 年 12 月 9 日，YYW 从零开始。来自不同音游的玩家、创作者与高水平成员，在这里相遇。</p>
             <p>我们重视竞技，也重视社交、归属与成长。现在，YYW 正在重新出发，为更多尚未被看见的人留下一块可以发光的位置。</p>
@@ -274,7 +283,7 @@ export default function Home() {
         <div className="section-label" data-reveal><span>04</span> AVATAR ARCHIVE</div>
         <div className="templates-heading" data-reveal>
           <div><h2>精英头像图册</h2></div>
-          <p>浏览三个版本的头像样张。静态作品可以并排对照，经典版本还收录了动态头像。</p>
+          <p>浏览三版精英头像。打开静态作品可以全屏放映或并排对照，经典版还收录了动态头像。</p>
         </div>
         <div className="template-tabs" role="group" aria-label="头像模板版本" data-reveal>
           {templateCollections.map((collection) => <button key={collection.id} aria-pressed={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
@@ -308,6 +317,11 @@ export default function Home() {
                 preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> :
                 <GalleryPrint src={galleryImage(selectedTemplate, "view") ?? selectedTemplate.src} label={`${selectedTemplate.label} 精英头像展示`} still={still} />}
             </div>
+            {selectedTemplate.kind === "image" && <button type="button" className="screen-open" aria-haspopup="dialog" onClick={()=>setScreening(selectedTemplate)}>
+              <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.75" fill="none" aria-hidden="true">
+                <path d="M7 2H2v5m11-5h5v5M7 18H2v-5m11 0v5h-5"/>
+              </svg>全屏放映
+            </button>}
             <figcaption className="archive-transport">
               <span aria-live="polite">{selectedTemplate.label}</span>
               {selectedTemplate.kind === "image" && <button className="compare-prints" type="button" aria-haspopup="dialog" onClick={() => setComparison(selectedTemplate)}>并排对照</button>}
@@ -332,6 +346,7 @@ export default function Home() {
             </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={previewThumbnail} />)}</div>}
           </aside>
         </div>
+        {screening && <Screening initial={screening} still={still} onClose={()=>setScreening(null)} />}
         {comparison && <PrintComparison initial={comparison} onClose={() => setComparison(null)} />}
         <p className="template-archive-note">V1 / V1.5 / V1.75 已停止使用，暂不纳入当前模板展示。</p>
       </section>
@@ -339,7 +354,7 @@ export default function Home() {
       <section className="join section" id="join">
         <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
         <div className="join-spread">
-          <div className="join-lead">
+          <div className="join-lead" data-reveal><Crest />
             <h2>五步加入 YYW</h2>
             <p>先核对成绩，再到 QQ 审核群提交。通过审核后，管理员会邀请你进入正式群。</p>
             <aside><strong>还没达到条件？</strong><p>你可以留在审核群等待、候补，或继续提升。</p><a href="#faq-not-qualified">查看候补说明 →</a></aside>
@@ -361,6 +376,7 @@ export default function Home() {
       </section>
 
       <section className="contact section" id="contact">
+        <Sky />
         <div className="section-label light" data-reveal><span>07</span> CONTACT</div>
         <div className="contact-spread">
           <div className="contact-heading" data-reveal>
@@ -382,7 +398,7 @@ export default function Home() {
         </nav>
       </section>
 
-      <footer><div><span>YYW</span><p>Youthful Yonder Wonders</p></div><p>© 2026 YYW TEAM</p><a href="#top">回到顶部 ↑</a></footer>
+      <footer><div><Wordmark /><p>Youthful Yonder Wonders</p></div><p>© 2026 YYW TEAM</p><a href="#top">回到顶部 ↑</a></footer>
     </main>
   );
 }

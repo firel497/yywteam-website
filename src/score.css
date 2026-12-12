@@ -72,12 +72,3 @@ main[data-motion="still"] *, main[data-motion="still"] *::before, main[data-moti
   animation: none !important; transition-duration: 0s !important;
 }
 main[data-motion="still"] [data-reveal].will-reveal { opacity: 1; transform: none; }
-@media (min-width:681px) and (max-width:900px) {
-  .hero:has(.seal-stage) { grid-template-columns: minmax(0,1fr) minmax(0,.86fr); gap: 4vw; padding-inline: 5vw; }
-  .hero:has(.seal-stage) h1 { font-size: clamp(68px,10vw,90px); }
-  .hero:has(.seal-stage) .hero-actions { flex-wrap: wrap; }
-}
-@media (max-width:680px) {
-  .hero:has(.seal-stage) { padding-bottom: 95px; }
-  .seal-stage { width: min(70vw,292px); margin: 14px auto 0; }
-}

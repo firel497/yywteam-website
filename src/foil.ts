@@ -75,13 +75,19 @@ const fragmentSource = `
     color=mix(color,vec3(.70,.63,.90),lilac*.69);
     float face=abs(UV.y);
     float engraving=.5+.5*cos(UV.y*100.);
-    color*=1.-engraving*.13*smoothstep(.06,.82,face);
+    color*=1.-engraving*.08*smoothstep(.06,.82,face);
     float lip=smoothstep(.88,.99,face);
     color=mix(color,vec3(.75,.88,.99),lip*.50);
     float edge=pow(1.-max(0.,dot(n,eye)),3.);
     color+=edge*vec3(.23,.28,.34);
     float sweep=pow(max(0.,cos(UV.x-glint)),27.);
     color+=sweep*(.055+lip*.26)*vec3(.86,.93,1.);
+    // Two narrow studio lights reflected in the upper and lower bevels.
+    float softbox=abs(r.x*.38-r.y*.84+r.z*.24-.22);
+    float kicker=pow(max(0.,dot(r,normalize(vec3(.34,-.63,.68)))),12.);
+    color+=vec3(.54,.84,1.)*(1.-smoothstep(.0,.082,softbox))*(.13+.28*lip);
+    color+=vec3(.2,.5,1.)*kicker*(.38+.49*edge);
+    color+=vec3(.34,.65,1.)*lip*sweep*.4;
     gl_FragColor=vec4(color,1.);
   }
 `;

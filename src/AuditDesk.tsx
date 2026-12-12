@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Crest } from "./OrbitSky";
 import { games, preparationUrl } from "./game-index";
 import { auditUpdatedAt } from "./data/audits";
 import { ticketEditions, ticketInstruction } from "./ticket-content";
@@ -24,7 +25,7 @@ export function AuditDesk() {
 
   return <section className="audits section" id="audits" aria-labelledby="audit-title">
     <div className="section-label light"><span>02</span> AUDIT CENTER</div>
-    <header className="desk-heading">
+    <header className="desk-heading" data-reveal>
       <h2 id="audit-title">审核中心</h2>
       <p>选择你玩的游戏，查看入队或精英考核条件。</p>
     </header>
@@ -43,6 +44,7 @@ export function AuditDesk() {
         <a className="all-rules" href="/audits/">浏览全部考核 <span aria-hidden="true">↗</span></a>
       </div>
       <article className="rule-folio" data-category={rule.category} aria-labelledby="folio-game">
+        <div className="folio-crest" key={rule.id + "-crest"}><Crest /></div>
         <div className="folio-head">
           <h3 id="folio-game" aria-live="polite">{game.name}</h3>
           <span>规则更新 <time dateTime={auditUpdatedAt.replaceAll(".", "-")}>{auditUpdatedAt}</time></span>
