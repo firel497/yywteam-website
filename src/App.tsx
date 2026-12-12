@@ -39,8 +39,14 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
-  const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>("v3");
-  const [selectedTemplateId, setSelectedTemplateId] = useState("v3-01");
+  const [initialAvatar] = useState(() => {
+    const collections = getTemplateCollections();
+    const id = location.hash.slice("#avatar-".length);
+    const collection = collections.find(group => group.items.some(item => item.id === id));
+    return collection ? { group: collection.id, id } : { group: collections[0].id, id: collections[0].items[0].id };
+  });
+  const [templateCollectionId, setTemplateCollectionId] = useState<TemplateCollection["id"]>(initialAvatar.group);
+  const [selectedTemplateId, setSelectedTemplateId] = useState(initialAvatar.id);
   const galleryStage = useRef<HTMLElement>(null);
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -175,6 +181,13 @@ export default function Home() {
     setSelectedTemplateId(id);
     if (location.hash.startsWith("#avatar-")) history.replaceState(history.state, "", "#avatar-" + id);
   }
+  function followScreening(print: TemplateItem) {
+    const collection = templateCollections.find(group => group.items.includes(print));
+    if (collection) {
+      setTemplateCollectionId(collection.id);
+      selectGalleryItem(print.id);
+    }
+  }
   function previewThumbnail(id: string) {
     selectGalleryItem(id);
     const stage = galleryStage.current;
@@ -220,7 +233,7 @@ export default function Home() {
         <Sky />
         <div className="hero-identity">
           <p className="hero-kicker">Youthful Yonder Wonders</p>
-          <h1 aria-label="YYW Team"><span><Wordmark /></span><em>TEAM</em></h1>
+          <h1 aria-label="YYW Team"><span><Wordmark cover /></span><em>TEAM</em></h1>
         </div>
         <div className="hero-message">
           <p className="hero-lede">综合型音游战队<span>与玩家社群</span></p>
@@ -283,7 +296,7 @@ export default function Home() {
         <div className="section-label" data-reveal><span>04</span> AVATAR ARCHIVE</div>
         <div className="templates-heading" data-reveal>
           <div><h2>精英头像图册</h2></div>
-          <p>浏览三版精英头像。打开静态作品可以全屏放映或并排对照，经典版还收录了动态头像。</p>
+          <p>三版精英头像，支持全屏放映与原图对照。切换到 V2 还可以观看动态头像。</p>
         </div>
         <div className="template-tabs" role="group" aria-label="头像模板版本" data-reveal>
           {templateCollections.map((collection) => <button key={collection.id} aria-pressed={templateCollection.id === collection.id} className={templateCollection.id === collection.id ? "active" : ""} onClick={() => selectTemplateCollection(collection.id)}><span>{collection.version}</span><small>{collection.title}</small></button>)}
@@ -315,15 +328,15 @@ export default function Home() {
               {selectedTemplate.kind === "video" ? <video key={selectedTemplate.id} ref={stageVideo} src={selectedTemplate.src}
                 poster={galleryImage(selectedTemplate, "thumb")} muted loop playsInline controls autoPlay={!still}
                 preload="metadata" aria-label={`${selectedTemplate.label} 动态头像展示`} /> :
-                <GalleryPrint src={galleryImage(selectedTemplate, "view") ?? selectedTemplate.src} label={`${selectedTemplate.label} 精英头像展示`} still={still} />}
+                <GalleryPrint src={galleryImage(selectedTemplate, "view") ?? selectedTemplate.src} label={`${selectedTemplate.label} 精英头像展示`} still={still || Boolean(screening)} />}
             </div>
-            {selectedTemplate.kind === "image" && <button type="button" className="screen-open" aria-haspopup="dialog" onClick={()=>setScreening(selectedTemplate)}>
-              <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.75" fill="none" aria-hidden="true">
-                <path d="M7 2H2v5m11-5h5v5M7 18H2v-5m11 0v5h-5"/>
-              </svg>全屏放映
-            </button>}
             <figcaption className="archive-transport">
               <span aria-live="polite">{selectedTemplate.label}</span>
+              {selectedTemplate.kind === "image" && <button type="button" className="screen-open" aria-label="全屏放映" title="全屏放映" aria-haspopup="dialog" onClick={()=>setScreening(selectedTemplate)}>
+                <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.75" fill="none" aria-hidden="true">
+                  <path d="M7 2H2v5m11-5h5v5M7 18H2v-5m16 0v5h-5"/>
+                </svg><span><span>全屏</span>放映</span>
+              </button>}
               {selectedTemplate.kind === "image" && <button className="compare-prints" type="button" aria-haspopup="dialog" onClick={() => setComparison(selectedTemplate)}>并排对照</button>}
               {templateCollection.items.length > 1 && <div>
                 <button type="button" aria-label="上一张头像" onClick={() => shiftPrint(-1)}>←</button>
@@ -346,7 +359,7 @@ export default function Home() {
             </div> : <div className="template-thumbnails">{templateCollection.items.map((item) => <TemplateThumbnail key={item.id} item={item} active={selectedTemplate.id === item.id} onSelect={previewThumbnail} />)}</div>}
           </aside>
         </div>
-        {screening && <Screening initial={screening} still={still} onClose={()=>setScreening(null)} />}
+        {screening && <Screening initial={screening} still={still} stage={galleryStage} onDisplay={followScreening} onClose={()=>setScreening(null)} />}
         {comparison && <PrintComparison initial={comparison} onClose={() => setComparison(null)} />}
         <p className="template-archive-note">V1 / V1.5 / V1.75 已停止使用，暂不纳入当前模板展示。</p>
       </section>

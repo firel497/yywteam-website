@@ -1,15 +1,14 @@
 html:has(.screening[open]) { overflow: hidden; }
-.screen-open {
-  position: absolute; top: 5%; right: 5%; min-height: 44px; display: flex; align-items: center; gap: 9px;
-  padding: 0 14px; border-radius: 4px; background: #051333d9; color: white; cursor: pointer;
-  font-size: 13px; backdrop-filter: blur(12px); transition: .3s;
-}
-.screen-open:hover { background: #0b2450; }
 .screening {
   inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0;
   color: white; background: #030916; border: 0; overflow: auto; overscroll-behavior: contain;
 }
-.screening::backdrop { background: #030916; }
+.screening::backdrop { background: transparent; }
+.screening[open] { animation: screen-darken .48s both; }
+.screening:has([data-leaving]) { animation: screen-clear .3s both; }
+.screening:has([data-leaving]) :is(.screen-ambience,header,.screen-bar) { animation: screen-glow .25s reverse both; }
+@keyframes screen-darken { from { background-color: transparent; } }
+@keyframes screen-clear { to { background-color: transparent; } }
 .screen-room {
   --gutter: clamp(18px,4.5vw,90px);
   position: relative; display: grid; grid-template-rows: auto 1fr auto; isolation: isolate;
@@ -36,13 +35,21 @@ html:has(.screening[open]) { overflow: hidden; }
 .screen-room button,.screen-bar a { min-height: 44px; min-width: 44px; justify-content: center; cursor: pointer; }
 .screen-room button:hover,.screen-bar a:hover { color: #a9e1ff; }
 .screen-room button:focus-visible,.screen-bar a:focus-visible { outline: 2px solid white; outline-offset: 1px; }
-.screen-view { position: relative; touch-action: pan-y pinch-zoom; user-select: none; }
+.screen-view {
+  position: relative; display: grid; place-items: center; touch-action: pan-y pinch-zoom;
+  container-type: size; user-select: none;
+}
+.screen-projection { position: relative; isolation: isolate; width: min(100cqw,100cqh); aspect-ratio: 1; }
+.screen-projection .screen-preview { opacity: 1; }
+.screen-room[data-leaving] { pointer-events: none; }
+.screening[open] .screen-room header,.screening[open] .screen-bar { animation: screen-glow .48s var(--ease); }
 .screen-view img {
   position: absolute; inset: 0; margin: auto; height: 100%; max-height: calc(100vw - var(--gutter) * 2);
   aspect-ratio: 1; width: auto; object-fit: contain; pointer-events: none; opacity: 0;
   box-shadow: 0 9px 76px #04081b82;
 }
-.screen-view img[data-lit="true"] { opacity: 1; animation: screen-focus .86s var(--ease); }
+.screen-view img[data-lit="true"] { opacity: 1; animation: screen-focus .58s var(--ease); }
+.screen-projection img[data-initial="true"] { animation: none; }
 .screen-view p,.screen-wait { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); }
 .screen-wait { background: #07112ce0; padding: 8px 12px; border-radius: 3px; font-size: 13px; animation: screen-glow .23s .24s backwards; }
 .screen-bar {

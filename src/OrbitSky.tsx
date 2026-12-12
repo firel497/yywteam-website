@@ -1,13 +1,31 @@
 import { memo } from "react";
 
 // The large title and the small navigation mark share the same letterforms.
-export function Wordmark() {
+export function Wordmark({ cover = false }: { cover?: boolean }) {
   return <svg viewBox="0 0 493 100" aria-hidden="true" fill="currentColor" className="wordmark">
-    <g transform="translate(18) skewX(-10)">
+    {cover && <defs>
+      <linearGradient id="title-light" x1=".3" y1="0" x2=".37" y2="1">
+        <stop stopColor="#fff" />
+        <stop offset=".56" stopColor="#f2faff" />
+        <stop offset="1" stopColor="#badbff" />
+      </linearGradient>
+      <linearGradient id="title-highlight" x1="0" y1="0" x2="1" y2=".2">
+        <stop stopColor="#70c6ff" stopOpacity="0" />
+        <stop offset=".29" stopColor="#83bfff" stopOpacity=".77" />
+        <stop offset=".52" stopColor="white" />
+        <stop offset=".62" stopColor="white" />
+        <stop offset="1" stopColor="#bdf8ff" stopOpacity="0" />
+      </linearGradient>
+      <clipPath id="title-shape"><use href="#cover-letters" /></clipPath>
+    </defs>}
+    <g id={cover ? "cover-letters" : undefined} fill={cover ? "url(#title-light)" : undefined} transform="translate(18) skewX(-10)">
       <path d="M-18 0h37l34 40 34-40h35L68 64v36H38V64z"/>
       <path d="M128 0h37l34 40 34-40h35l-54 64v36h-30V64z"/>
       <path d="M278 0h33l22 65 26-65h31l24 65 25-65h36l-44 100h-35l-23-61-25 61h-34z"/>
     </g>
+    {cover && <g clipPath="url(#title-shape)">
+      <rect className="title-reflection" width="205" height="100" fill="url(#title-highlight)" />
+    </g>}
   </svg>;
 }
 

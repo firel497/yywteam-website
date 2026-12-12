@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { getTemplateCollections, type TemplateItem } from "./data/elite";
 import { Arrow, Wordmark } from "./OrbitSky";
 import "./screening.css";
@@ -7,10 +7,27 @@ const slides = getTemplateCollections().flatMap(group =>
   group.items.filter(item => item.kind === "image").map(item => ({ item, title: group.title })));
 const duration = 5200;
 
-export function Screening({ initial, still, onClose }: {
+// Match the real on-page print to the full-size projection. The same image
+// remains visible during the move, even before the larger file has arrived.
+function movePrint(source: HTMLElement | null, projection: HTMLElement, reverse: boolean) {
+  const start = source?.querySelector(".template-media-frame")?.getBoundingClientRect();
+  if (!start?.width || start.bottom <= 0 || start.top >= innerHeight || !projection.animate) return;
+  const end = projection.getBoundingClientRect();
+  if (!end.width) return;
+  const transform = `translate(${start.left-end.left}px,${start.top-end.top}px) scale(${start.width/end.width})`;
+  return projection.animate([{ transform, transformOrigin:"0 0" }, { transform:"none", transformOrigin:"0 0" }],
+    { duration: reverse ? 300 : 500, direction: reverse ? "reverse" : "normal", easing: "cubic-bezier(.33,0,.2,1)", fill:"both" });
+}
+
+export function Screening({ initial, still, stage, onDisplay, onClose }: {
   initial: TemplateItem; still: boolean; onClose: () => void;
+  stage: RefObject<HTMLElement | null>; onDisplay: (item: TemplateItem) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const projection = useRef<HTMLDivElement>(null);
+  const moving = useRef<Animation | undefined>(undefined);
+  const [leaving, setLeaving] = useState(false);
+  const [preview] = useState(() => stage.current?.querySelector<HTMLImageElement>(".gallery-print img:not(.print-underlay)")?.src);
   const touch = useRef<number | null>(null);
   const [index, setIndex] = useState(() => slides.findIndex(slide => slide.item.id === initial.id));
   const [playing, setPlaying] = useState(false);
@@ -19,17 +36,21 @@ export function Screening({ initial, still, onClose }: {
   const { item, title } = slides[index];
   const rolling = !still && playing && loaded === item.id && failed !== item.id;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current!;
     const pause = () => { if (document.hidden) setPlaying(false); };
     document.addEventListener("visibilitychange", pause);
     element.showModal();
+    if (!still) moving.current = movePrint(stage.current, projection.current!, false);
     return () => {
+      moving.current?.cancel();
       document.removeEventListener("visibilitychange", pause);
       element.close();
     };
   }, []);
-  useEffect(() => { if (still) setPlaying(false); }, [still]);
+  useEffect(() => {
+    if (still) { setPlaying(false); moving.current?.cancel(); }
+  }, [still]);
   useEffect(() => {
     if (!rolling) return;
     const timer = setTimeout(() => setIndex((index + 1) % slides.length), duration);
@@ -37,10 +58,19 @@ export function Screening({ initial, still, onClose }: {
   }, [index, rolling]);
 
   function turn(step: number) {
+    if (leaving) return;
     setPlaying(false);
     setIndex(i => (i + step + slides.length) % slides.length);
   }
-  function close() {
+  async function close() {
+    if (leaving) return;
+    setPlaying(false);
+    setLeaving(true);
+    moving.current?.cancel();
+    if (!still && projection.current && loaded && loaded === item.id) {
+      moving.current = movePrint(stage.current, projection.current, true);
+      await moving.current?.finished.catch(() => {});
+    }
     dialog.current?.close();
     onClose();
   }
@@ -53,7 +83,7 @@ export function Screening({ initial, still, onClose }: {
         turn(event.key === "ArrowLeft" ? -1 : 1);
       }
     }}>
-    <div className="screen-room">
+    <div className="screen-room" data-leaving={leaving || undefined}>
       <div className="screen-ambience" aria-hidden="true">
         {slides.map(({item: print}) => print.id === item.id || print.id === loaded ?
           <img key={print.id} src={print.src} data-lit={loaded === print.id} alt="" /> : null)}
@@ -78,11 +108,20 @@ export function Screening({ initial, still, onClose }: {
           touch.current = null;
           if (Math.abs(dx)>38) turn(dx>0 ? -1 : 1);
         }}>
-        {slides.map(({item: print}) => print.id === item.id || print.id === loaded ?
-          <img key={print.id} src={print.src} alt={print.label + " 精英头像原图"} draggable={false}
-            data-lit={loaded === print.id} aria-hidden={loaded !== print.id}
-            onLoad={() => { if (print.id === item.id) { setLoaded(print.id); setFailed(""); } }}
-            onError={() => { setPlaying(false); setLoaded(""); setFailed(print.id); }} /> : null)}
+        <div className="screen-projection" ref={projection}>
+          {preview && !loaded && !failed && item === initial && <img className="screen-preview" src={preview} alt="" />}
+          {slides.map(({item: print}) => print.id === item.id || print.id === loaded ?
+            <img key={print.id} src={print.src} alt={print.label + " 精英头像原图"} draggable={false}
+              data-initial={print === initial}
+              data-lit={loaded === print.id} aria-hidden={loaded !== print.id}
+              onLoad={() => {
+                if (print.id !== item.id || leaving) return;
+                setLoaded(print.id);
+                setFailed("");
+                onDisplay(print);
+              }}
+              onError={() => { setPlaying(false); setLoaded(""); setFailed(print.id); }} /> : null)}
+        </div>
         {failed === item.id && <p role="alert">原图未能载入，请切换至其他作品。</p>}
         {failed !== item.id && loaded !== item.id && <span className="screen-wait" role="status">正在载入原图…</span>}
       </div>

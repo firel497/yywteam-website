@@ -20,8 +20,34 @@ for (const game of games) {
   profiles.append(option);
 }
 query.setAttribute("list", profiles.id);
-query.placeholder = "输入或选择游戏，例如 maimai、PJSK";
+query.placeholder = "例如 maimai、PJSK";
 form.append(profiles);
+const picker = document.querySelector<HTMLButtonElement>("#directory-picker")!;
+const choices = document.querySelector<HTMLElement>("#directory-choices")!;
+function togglePicker(open: boolean) {
+  choices.hidden = !open;
+  picker.setAttribute("aria-expanded", String(open));
+}
+for (const game of games) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = game.name;
+  button.dataset.key = game.key;
+  button.addEventListener("click", () => {
+    togglePicker(false);
+    query.value = game.name;
+    filterGames();
+    form.requestSubmit();
+  });
+  choices.append(button);
+}
+picker.addEventListener("click", () => togglePicker(choices.hidden));
+form.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || choices.hidden) return;
+  togglePicker(false);
+  picker.focus();
+});
+query.addEventListener("focus", () => togglePicker(false));
 
 const plate = document.createElement("section");
 plate.id = "game-compare";
@@ -46,6 +72,19 @@ let previousParam: string | null;
 let preparedId: string | undefined;
 let removePreparation: (() => void) | undefined;
 const contactSection = document.getElementById("review-group")!;
+const returnLink = document.querySelector<HTMLAnchorElement>(".return-to-desk")!;
+
+function updateReturnLink() {
+  const params = new URLSearchParams(location.search);
+  const game = exactGame(params.get("game") ?? "");
+  const ref = params.get("prepare") ?? location.hash.slice(1);
+  const rule = game?.rules.find(item => item.id === ref);
+  const target = new URL("/", location.origin);
+  target.hash = "audits";
+  if (game) target.searchParams.set("game",game.key);
+  if (rule) target.searchParams.set("rule",rule.id);
+  returnLink.href = target.href;
+}
 
 function showPreparation(params: URLSearchParams) {
   const rule = auditRules.find(item => item.id === params.get("prepare"));
@@ -64,6 +103,7 @@ function setAddress(key: string | undefined, hash: string) {
   previousParam = key ?? null;
   if (address.href !== location.href) history.replaceState(history.state, "", address);
   showPreparation(address.searchParams);
+  updateReturnLink();
 }
 
 function filterGames() {
@@ -78,6 +118,9 @@ function filterGames() {
     }
   }
   displayed = game?.key;
+  for (const button of choices.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.key === game?.key));
+  }
   plate.hidden = !game;
   contents.hidden = Boolean(game);
   overview.toggleAttribute("data-profile", Boolean(game));
@@ -158,8 +201,9 @@ function readAddress() {
   filterGames();
   showPreparation(params);
   revealLinkedRule();
+  updateReturnLink();
 }
-window.addEventListener("hashchange", revealLinkedRule);
+window.addEventListener("hashchange", () => { revealLinkedRule(); updateReturnLink(); });
 window.addEventListener("popstate", readAddress);
 window.addEventListener("pageshow", event => { if (event.persisted) readAddress(); });
 plate.addEventListener("click", event => {

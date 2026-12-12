@@ -108,6 +108,20 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
   transform: skewX(-10deg);
 }
 .hero h1 .wordmark { filter: drop-shadow(0 5px 21px #93d2ff33); }
+.title-reflection { transform: translateX(-220px); }
+.hero:not([data-opened]) .title-reflection { animation: light-right 1.35s .35s cubic-bezier(.4,0,.25,1) both; }
+.hero:has(.exposure) .title-reflection { animation: light-left 1.35s .62s cubic-bezier(.3,0,.25,1) both; }
+.hero:has(.exposure) .sunrise::before { animation: horizon-flare 2.5s ease-in-out; }
+.seal-stage:has(.exposure) .seal-core img { animation: logo-flare 2.55s ease-in-out; }
+@keyframes light-left { from { transform: translateX(505px); } to { transform: translateX(-220px); } }
+@keyframes light-right { from { transform: translateX(-220px); } to { transform: translateX(505px); } }
+@keyframes horizon-flare { 48% { filter: brightness(1.28) saturate(1.25); } }
+@keyframes logo-flare { 46% { filter: drop-shadow(0 0 6px #93dcff); } }
+@media (forced-colors:active) {
+  .hero h1 #cover-letters { fill: CanvasText; }
+  .title-reflection { display: none; }
+  .community-story em,.elite-program .elite-intro h2 span { -webkit-text-fill-color: CanvasText; }
+}
 .hero-message { grid-area: 3 / 1; margin-top: clamp(26px,3vw,51px); align-self: start; }
 .hero-lede { margin: 0; color: white; font: 700 clamp(22px,2.35vw,43px)/1.35 var(--type); letter-spacing: .01em; }
 .hero-lede span { color: #a3d4ff; }
@@ -151,7 +165,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
   gap: .55em; color: #eff9ff; font-size: 12px; letter-spacing: .1em; text-shadow: 0 1px 4px #011133,0 0 10px #030a22;
 }
 .seal-dial { color: #c4e8ffb3; transition: rotate 1.7s var(--ease); }
-.seal-stage:has(.seal-pulse) .seal-dial { rotate: 23deg; }
+.seal-stage:has(.exposure) .seal-dial { rotate: 23deg; }
 .seal-aura { background: radial-gradient(ellipse,#79c2ffa1,#adceff4f 58%,transparent 72%); }
 .seal-core {
   background: radial-gradient(ellipse at 31% 9%,#729bcc,#27477d 43%,#0c2046 78%,#304e87 93%,#d6eeff);

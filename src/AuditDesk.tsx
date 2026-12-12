@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Crest } from "./OrbitSky";
-import { games, preparationUrl } from "./game-index";
+import { exactGame, games, preparationUrl } from "./game-index";
 import { auditUpdatedAt } from "./data/audits";
 import { ticketEditions, ticketInstruction } from "./ticket-content";
 import { openRuleTicket } from "./rule-ticket";
@@ -11,16 +11,35 @@ function Requirement({ text }: { text: string }) {
   return <li className="threshold"><span>{threshold[1].trim()}</span>{" "}<strong>{threshold[2]} {threshold[3]}</strong></li>;
 }
 
+function currentSelection() {
+  const params = new URLSearchParams(location.search);
+  const saved = history.state?.yywAudit;
+  const game = exactGame(typeof saved?.key === "string" ? saved.key : params.get("game") ?? "") ?? games[0];
+  const rule = game.rules.find(item => item.id === (saved?.rule ?? params.get("rule"))) ?? game.rules[0];
+  return { game, rule };
+}
+
 export function AuditDesk() {
-  const [game, setGame] = useState(games[0]);
-  const [category, setCategory] = useState(game.rules[0].category);
-  const rule = game.rules.find(item => item.category === category) ?? game.rules[0];
+  const [{game, rule}, setSelection] = useState(currentSelection);
+  useEffect(() => {
+    const restore = () => {
+      if (history.state?.yywAudit) setSelection(currentSelection());
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  function choose(next: typeof game, selected: typeof rule) {
+    setSelection({ game: next, rule: selected });
+    // Keep the selection on this history entry, never on a fresh visit.
+    const yywAudit = {key: next.key, rule: selected.id};
+    history.replaceState({...history.state, yywAudit}, "");
+  }
 
   function chooseGame(key: string) {
     const next = games.find(item => item.key === key);
     if (!next) return;
-    setGame(next);
-    setCategory(next.rules.find(item => item.category === rule.category)?.category ?? next.rules[0].category);
+    choose(next, next.rules.find(item => item.category === rule.category) ?? next.rules[0]);
   }
 
   return <section className="audits section" id="audits" aria-labelledby="audit-title">
@@ -51,7 +70,7 @@ export function AuditDesk() {
         </div>
         <div className="folio-categories" role="group" aria-label={game.name + " 考核类别"}>
           {game.rules.map(item => <button type="button" key={item.id} aria-pressed={item.id === rule.id}
-            onClick={() => setCategory(item.category)}>{ticketEditions[item.category].title}</button>)}
+            onClick={() => choose(game, item)}>{ticketEditions[item.category].title}</button>)}
         </div>
         <div className="folio-body" key={rule.id}>
           <h4>{ticketInstruction(rule)}</h4>

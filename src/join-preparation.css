@@ -1,10 +1,10 @@
 .prep-sheet {
-  --accent: #365b78;
+  --accent: #17549e;
   margin: 0 0 1rem;
   overflow: hidden;
   border: 1px solid #b9c8d3;
   border-radius: 12px;
-  background: #fafbf8;
+  background: white;
   color: #172c3d;
 }
 .prep-sheet[data-category="elite-special"] { --accent: #37665c; }
@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem clamp(1rem, 3vw, 2rem);
-  background: #1b2e40;
+  background: linear-gradient(108deg,#06132b,#143876 77%,#29518c);
   color: #f3f6f8;
 }
 .prep-identity { min-width: 0; }
@@ -25,7 +25,7 @@
 .prep-source:focus-visible { outline-color: #d9eef8; }
 .prep-body { display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
 .prep-options, .prep-message { min-width: 0; padding: clamp(1rem, 2.6vw, 1.75rem) clamp(1rem, 3vw, 2rem); }
-.prep-message { background: #f0f4f5; border-inline-start: 1px solid #ccd6d9; }
+.prep-message { background: #f2f7ff; border-inline-start: 1px solid #ccd6d9; }
 .prep-sheet .prep-label { display: block; margin: 0 0 .45rem; color: var(--accent); font-size: .875rem; font-weight: 700; }
 .prep-instruction { margin: 0 0 .85rem; font-size: 1.06rem; line-height: 1.55; font-weight: 650; }
 .prep-choice { display: block; margin: .7rem 0 0; color: #435968; font-size: .875rem; }
@@ -53,18 +53,18 @@
 }
 @supports (field-sizing: content) { .prep-draft { field-sizing: content; resize: none; } }
 .prep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin-top: .7rem; }
-.prep-copy { background: #223c50; border-color: #223c50; font-size: .94rem; }
+.prep-copy { background: #123d7f; border-color: #123d7f; font-size: .94rem; }
 .prep-copy:hover, .prep-copy:focus-visible { background: #36556a; }
 .prep-status { margin: 0; color: #34584f; }
 .prep-sheet .directory-contact {
   display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .9rem;
   margin: 0; padding: .85rem clamp(1rem, 3vw, 2rem); border-radius: 0;
-  border-top: 1px dashed #a1b4b8; background: #eaf0ee;
+  border-top: 1px solid #b8c9e1; background: #e3efff;
 }
 .prep-sheet .directory-contact p, .prep-sheet .directory-contact label, .prep-sheet .directory-contact output { margin: 0; }
-.prep-sheet .directory-contact p { flex-basis: 100%; color: #41594f; font-size: .875rem; }
+.prep-sheet .directory-contact p { flex-basis: 100%; color: #2e4a6b; font-size: .875rem; }
 .prep-sheet .directory-contact input { min-height: 44px; min-width: 0; width: calc(10ch + 1rem); max-width: 100%; font-variant-numeric: tabular-nums; }
-.prep-sheet .directory-contact button { font-size: .875rem; background: #f5f9f7; color: #294b42; border-color: #8caaa0; }
+.prep-sheet .directory-contact button { font-size: .875rem; background: white; color: #143e76; border-color: #8aaad0; }
 @media (max-width: 690px) {
   .prep-body { grid-template-columns: 1fr; }
   .prep-message { border-inline-start: 0; border-top: 1px solid #ccd6d9; }

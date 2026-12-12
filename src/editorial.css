@@ -73,7 +73,6 @@
 .proof-hint { font-size: 12px; }
 .proof-caption a,.route-copy a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 560; text-decoration: underline; text-underline-offset: .3em; }
 .proof-caption :focus-visible,.route-copy a:focus-visible { outline: 2px solid #80abef; outline-offset: 3px; }
-.template-stage[id^="avatar-"] { scroll-margin-top: 96px; }
 .template-stage[id^="avatar-"]:focus-visible { outline: 3px solid #527bb6; outline-offset: 3px; }
 
 .join:has(.route-map) { background: linear-gradient(140deg,#f6f9fc,#e6eef6 68%,#eaf0f7); }
