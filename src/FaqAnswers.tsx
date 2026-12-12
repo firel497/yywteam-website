@@ -60,6 +60,42 @@ function Answer({ item, first }: { item: FaqItem; first: boolean }) {
   </details>;
 }
 
+const topics: Record<string, string> = {
+  "about-yyw": "战队", "how-to-join": "申请", "not-qualified": "候补", "audit-types": "考核",
+  "official-group": "群聊", "rule-updates": "更新", "elite-benefits": "权益",
+};
+
+export function FaqIndex() {
+  const rail = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState("");
+  useEffect(() => {
+    const section = rail.current?.closest("section");
+    if (!section) return;
+    const opened = () => section.querySelector("details[open]")?.id ?? "";
+    const follow = (event: Event) => {
+      const card = event.target;
+      if (!(card instanceof HTMLDetailsElement)) return;
+      setSelected(current => card.open ? card.id : current === card.id ? opened() : current);
+    };
+    const followLink = () => {
+      const linked = document.getElementById(location.hash.slice(1));
+      if (linked instanceof HTMLDetailsElement && section.contains(linked)) setSelected(linked.id);
+    };
+    setSelected(opened());
+    section.addEventListener("toggle", follow, true);
+    window.addEventListener("hashchange", followLink);
+    return () => {
+      section.removeEventListener("toggle", follow, true);
+      window.removeEventListener("hashchange", followLink);
+    };
+  }, []);
+  return <nav className="question-index" ref={rail} aria-label="按话题跳到常见问题">
+    {getFaqItems().map(item => <a key={item.id} href={"#faq-" + item.id} aria-label={item.question}
+      onClick={() => setSelected("faq-" + item.id)}
+      aria-current={selected === "faq-" + item.id ? "location" : undefined}>{topics[item.id] ?? item.question}</a>)}
+  </nav>;
+}
+
 export function FaqAnswers() {
   useEffect(() => {
     let frame = 0;

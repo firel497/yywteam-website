@@ -26,7 +26,7 @@ export function ContactCard({ id, caption, name, numberLabel, value }: ContactCa
   }
 
   return (
-    <article id={id} tabIndex={-1} aria-labelledby={id + "-title"} data-reveal>
+    <article id={id} tabIndex={-1} aria-labelledby={id + "-title"} data-reveal data-copy={status}>
       <span>{caption}</span>
       <h3 id={id + "-title"}>{name}</h3>
       <label className="contact-number">
@@ -35,7 +35,9 @@ export function ContactCard({ id, caption, name, numberLabel, value }: ContactCa
           onFocus={(event) => event.currentTarget.select()} />
       </label>
       <button type="button" onClick={copyNumber} aria-disabled={status === "pending"}>
-        复制{numberLabel}<i aria-hidden="true">↗</i>
+        复制{numberLabel}<i aria-hidden="true">{status === "copied" ? "✓" : <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <rect x="7" y="6" width="10" height="12" rx="1.5" /><path d="M4.5 14H3V2h10v1.5" />
+        </svg>}</i>
       </button>
       <p className="copy-status" role="status">
         {status === "copied" && `已复制${numberLabel}`}

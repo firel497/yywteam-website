@@ -50,9 +50,9 @@ export function JoinGuide({ still }: { still: boolean }) {
   return <ol className="route-map" ref={map} aria-label="入队流程">
     {steps.map((step,index) => <li key={step.title} style={{ "--order": index } as CSSProperties}>
       <div className="route-sheet">
+        <span className="route-folio" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>
         <div className="route-illustration"><StepGlyph index={index} /></div>
-        <div className="route-copy"><span className="route-folio" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>
-          <h3>{step.title}</h3><p>{step.text}</p>
+        <div className="route-copy"><h3>{step.title}</h3><p>{step.text}</p>
           {step.link && <a href={step.link}>{step.action}</a>}
         </div>
       </div>

@@ -25,6 +25,7 @@ function rulePreview(rule: AuditRule) {
 export function renderPlate(plate: HTMLElement, game: GameProfile, search: HTMLInputElement) {
   plate.innerHTML = `<header class="index-cover">
     <div><p>考核速查</p><h2 id="lens-title"></h2></div>
+    <span class="index-sheets" aria-hidden="true"></span>
     <button type="button" class="lens-change">更换游戏</button>
   </header>
   <nav class="index-rules" aria-label="查看此游戏的考核要求"></nav>`;
@@ -35,10 +36,17 @@ export function renderPlate(plate: HTMLElement, game: GameProfile, search: HTMLI
   });
 
   const nav = plate.querySelector("nav")!;
+  const sheets = plate.querySelector(".index-sheets")!;
   for (const rule of game.rules) {
     const item = document.createElement("a");
     item.href = "#" + rule.id;
     item.dataset.category = rule.category;
+    const sheet = document.createElement("i");
+    sheet.dataset.category = rule.category;
+    sheet.style.setProperty("--sheet", String(sheets.childElementCount));
+    sheets.append(sheet);
+    const lightSheet = () => sheet.toggleAttribute("data-lit", item.matches(":hover,:focus-visible"));
+    for (const event of ["pointerenter", "pointerleave", "focus", "blur"]) item.addEventListener(event, lightSheet);
     const label = document.createElement("strong");
     const specialty = rule.game.split(" · ")[1];
     label.textContent = specialty && rule.category === "elite-special" ? "精英 · " + specialty : ticketEditions[rule.category].title;

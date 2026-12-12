@@ -1,7 +1,7 @@
 export const siteStats = [
-  { value: "2023", label: "ESTABLISHED" },
-  { value: "400+", label: "COMMUNITY" },
-  { value: "15", label: "ENTRY TRACKS" },
+  { value: "2023", label: "ESTABLISHED", caption: "战队成立" },
+  { value: "400+", label: "COMMUNITY", caption: "社群成员" },
+  { value: "15", label: "ENTRY TRACKS", caption: "入队项目" },
 ];
 
 export const contactInfo = {

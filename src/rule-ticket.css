@@ -1,9 +1,8 @@
-.rule-actions .ticket-trigger, .audit-overview .ticket-trigger {
+.audit-overview .ticket-trigger {
   min-height:44px; margin:0; padding:0; border:0; border-radius:0; background:none;
   cursor:pointer; font:inherit; color:inherit; text-align:left;
   text-decoration:underline; text-underline-offset:.25em;
 }
-.rule-actions .ticket-trigger { color:#c3d7fa; font-size:12px; }
 .audit-overview .ticket-trigger { margin-inline-start:1.25em; color:#254f85; }
 html:has(.ticket-dialog[open]) { overflow:hidden; }
 .ticket-dialog {

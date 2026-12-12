@@ -12,11 +12,13 @@ export function renderAuditOverview(standalone = false) {
   const contact = getContactInfo();
   return renderToStaticMarkup(
     <main className="audit-overview">
-      {standalone && <a className="back-home" href="/">← YYW 官网</a>}
-      <h1>{standalone ? "审核条件速查" : "YYW 音游战队"}</h1>
-      <p>Youthful Yonder Wonders · 综合型音游战队与玩家社群</p>
-      <p>查看所玩游戏的条件，在 QQ 搜索审核群并按群内说明提交成绩。通过后，管理员会邀请你加入正式群。</p>
-      <p>规则最后更新于 {auditUpdatedAt}。</p>
+      <header className="directory-masthead">
+        {standalone && <a className="back-home" href="/">← YYW 官网</a>}
+        <h1>{standalone ? "审核条件速查" : "YYW 音游战队"}</h1>
+        <p>Youthful Yonder Wonders · 综合型音游战队与玩家社群</p>
+        <p>查看所玩游戏的条件，在 QQ 搜索审核群并按群内说明提交成绩。通过后，管理员会邀请你加入正式群。</p>
+        <p>规则最后更新于 {auditUpdatedAt}。</p>
+      </header>
       {standalone && <form role="search" id="rule-search" hidden>
         <label htmlFor="game-search">按游戏名查考核</label>
         <div className="search-row">

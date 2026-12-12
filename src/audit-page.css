@@ -92,3 +92,53 @@ ul { padding-left: 1.5rem; margin: .2rem 0; }
 .audit-overview[data-profile] .game-panels details ul { list-style:disc; overflow-wrap:anywhere; }
 .audit-overview[data-profile] .game-panels details a,.audit-overview[data-profile] .game-panels .ticket-trigger { font-size:14px; margin:0 14px 0 0; }
 .audit-overview[data-profile] .game-panels section:target { box-shadow:0 0 0 2px var(--section-ink); }
+
+/* Keep the cover and the search index readable in the static document too. */
+:root { background: #e6ebf1; color: #1a2b43; }
+.audit-overview,.audit-overview[data-profile] { width: min(100%,76rem); padding: clamp(14px,3vw,44px) clamp(14px,3.5vw,55px) 5rem; }
+.directory-masthead {
+  padding: clamp(23px,4vw,64px); position: relative; isolation: isolate;
+  color: #f0f5ff; background: #182944; overflow: hidden;
+}
+.directory-masthead::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(90deg,#07142af2,#0e1d38c7 48%,#12244013),url("./media/hero-wide.webp") 71% 42%/cover;
+}
+.directory-masthead h1 { margin: .23em 0 .18em; font: 600 clamp(2.4rem,5.6vw,5.3rem)/1.22 Georgia,"Songti SC","SimSun",serif; letter-spacing: -.04em; }
+.directory-masthead p { max-width: 37em; line-height: 1.7; color: #e0e9fa; font-size: .94rem; }
+.directory-masthead p:last-child { margin-top: 1.15rem; font-size: .8rem; color: #c6d4ec; }
+.directory-masthead .back-home { color: #fff; text-decoration-thickness: 1px; }
+.audit-overview #rule-search { margin: 0; padding: clamp(18px,2.8vw,40px); border-radius: 0; background: #f7f9fb; border: 1px solid #b9c7d8; }
+.search-row { gap: 8px; }
+.search-row input,.search-row button,.lens-change { border-radius: 2px; }
+.audit-overview > nav { padding: 4px 16px; border-bottom: 1px solid #8f9fb6; }
+.audit-overview > nav a { font-size: .9rem; }
+.audit-overview [data-rule-section] { scroll-margin-top: 12px; }
+.audit-overview:not([data-profile]) [data-rule-section] { margin-top: 2rem; }
+.audit-overview:not([data-profile]) [data-rule-section] > h2 { margin: 0; padding: 12px 19px; background: #213550; color: #eef3ff; font: 600 1.25rem/1.5 Georgia,"SimSun",serif; }
+.audit-overview:not([data-profile]) details[data-game] { border-radius: 0; border: 1px solid #c1cddb; border-top: 0; background: #f8fafc; margin: 0; padding: 12px 20px; }
+.audit-overview:not([data-profile]) details[data-game]:target { outline: 2px solid #3e6597; outline-offset: -2px; }
+.game-lens,.audit-overview[data-profile] .game-panels > section,.directory-contact { border-radius: 2px; }
+.index-cover { background: linear-gradient(110deg,#152641,#304d76); }
+.audit-overview #review-group { margin-top: 2rem; }
+@media(max-width:600px) {
+  .directory-masthead { padding: 20px; }
+  .directory-masthead::before { background-image: linear-gradient(90deg,#07142aee,#101d39be 65%,#1224407a),url("./media/hero-mobile.webp"); }
+  .directory-masthead p { font-size: .87rem; }
+}
+
+
+.index-cover > div { flex: 1; min-width: 0; }
+.index-sheets { flex: 0 0 clamp(55px,11vw,130px); height: 67px; position: relative; pointer-events: none; perspective: 450px; }
+.index-sheets i { --paper: #bfd7f7; position: absolute; left: calc(3% + var(--sheet) * 12%); bottom: calc(5% + var(--sheet) * 5%); width: 56%; height: 79%; border: 1px solid #e4efffc2; background: linear-gradient(135deg,#eef3fa,var(--paper) 32%,#8296b9); box-shadow: 2px 3px #7287a6,4px 6px 7px #08152c69; transform: rotateY(-24deg) rotateZ(-12deg); transition: transform .35s ease,filter .35s; }
+.index-sheets i::after { content: ""; position: absolute; width: 24%; height: 16%; left: 12%; bottom: 15%; background: #2a466a7a; }
+.index-sheets i[data-category="elite-special"] { --paper: #aed6d3; }
+.index-sheets i[data-category="elite-general"] { --paper: #d2c3ea; }
+.index-sheets i[data-lit] { transform: translateY(-7px) rotateY(-14deg) rotateZ(-7deg); filter: brightness(1.12); }
+.game-lens[data-still] .index-sheets i { transition: none; }
+@media (max-width:600px) {
+  .index-sheets { flex-basis: 56px; height: 46px; }
+  .index-cover { gap: 7px; }
+}
+@media (max-width:360px),(prefers-reduced-motion:reduce) { .index-sheets i { transition: none; } }
+@media (max-width:360px) { .index-sheets { display: none; } }
