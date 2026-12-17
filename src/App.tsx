@@ -232,12 +232,18 @@ export default function Home() {
         <div className="hero-art" aria-hidden="true" onAnimationEnd={() => setOpened(true)} />
         <div className="hero-wash" aria-hidden="true" />
         <div className="score-rail" aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className="hero-identity">
-          <p className="hero-kicker">Youthful Yonder Wonders</p>
-          <h1 aria-label="YYW Team"><span><Wordmark cover /></span><em>TEAM</em></h1>
-        </div>
+        <h1 className="hero-identity" lang="en" aria-label="YYW · Youthful Yonder Wonders">
+          <span className="hero-monogram"><Wordmark cover /></span>
+          <span className="hero-name"><span>Youthful</span> <span>Yonder</span> <span>Wonders</span></span>
+        </h1>
         <div className="hero-message">
-          <p className="hero-lede">综合型音游战队<span>与玩家社群</span></p>
+          <p className="hero-lede">
+            <span><span className="sr-only">综合型</span>音游战队</span>
+            <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">
+              <path d="M0 1 15 9v6L2 8zm32 0L17 9v6l13-7zM3 11l12 6v6L5 18zm26 0-12 6v6l10-5zM7 21l8 4v6l-6-3zm18 0-8 4v6l6-3z" />
+            </svg>
+            <span><span className="sr-only">与</span>玩家社群</span>
+          </p>
           <p className="hero-intro">从第一次通关，到下一次刷新纪录。<br />在 YYW，遇见和你一样热爱音游的人。</p>
           <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <Arrow down /></a><a className="button button-ghost" href="#join">加入 YYW <Arrow /></a></div>
         </div>

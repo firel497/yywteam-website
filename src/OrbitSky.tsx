@@ -1,9 +1,16 @@
 import { memo } from "react";
 
-// The large title and the small navigation mark share the same letterforms.
+// The cover uses a more compact cut alongside the three lines of the name.
 export function Wordmark({ cover = false }: { cover?: boolean }) {
-  return <svg viewBox="0 0 493 100" aria-hidden="true" fill="currentColor" className="wordmark">
-    {cover && <defs>
+  if (!cover) return <svg viewBox="0 0 493 100" aria-hidden="true" fill="currentColor" className="wordmark">
+    <g transform="translate(18) skewX(-10)">
+      <path d="M-18 0h37l34 40 34-40h35L68 64v36H38V64z"/>
+      <path d="M128 0h37l34 40 34-40h35l-54 64v36h-30V64z"/>
+      <path d="M278 0h33l22 65 26-65h31l24 65 25-65h36l-44 100h-35l-23-61-25 61h-34z"/>
+    </g>
+  </svg>;
+  return <svg viewBox="0 0 396 100" aria-hidden="true" className="wordmark">
+    <defs>
       <linearGradient id="title-light" x1=".3" y1="0" x2=".37" y2="1">
         <stop stopColor="#21211f" />
         <stop offset=".56" stopColor="#1f1f1c" />
@@ -17,15 +24,15 @@ export function Wordmark({ cover = false }: { cover?: boolean }) {
         <stop offset="1" stopColor="var(--tone-bright, #ff6125)" stopOpacity="0" />
       </linearGradient>
       <clipPath id="title-shape"><use href="#cover-letters" /></clipPath>
-    </defs>}
-    <g id={cover ? "cover-letters" : undefined} fill={cover ? "url(#title-light)" : undefined} transform="translate(18) skewX(-10)">
-      <path d="M-18 0h37l34 40 34-40h35L68 64v36H38V64z"/>
-      <path d="M128 0h37l34 40 34-40h35l-54 64v36h-30V64z"/>
-      <path d="M278 0h33l22 65 26-65h31l24 65 25-65h36l-44 100h-35l-23-61-25 61h-34z"/>
+    </defs>
+    <g id="cover-letters" fill="url(#title-light)" transform="skewX(-9)">
+      <path d="M0 0h36l24 37 25-37h34L75 63v37H44V63z"/>
+      <path d="M127 0h36l24 37 25-37h34l-44 63v37h-31V63z"/>
+      <path d="M253 0h31l12 60 18-60h27l17 60 12-60h26l-23 100h-30l-16-54-17 54h-31z"/>
     </g>
-    {cover && <g clipPath="url(#title-shape)">
-      <rect className="title-reflection" width="205" height="100" fill="url(#title-highlight)" />
-    </g>}
+    <g clipPath="url(#title-shape)">
+      <rect className="title-reflection" width="165" height="100" fill="url(#title-highlight)" />
+    </g>
   </svg>;
 }
 
