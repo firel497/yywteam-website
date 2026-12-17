@@ -17,6 +17,7 @@ export function renderAuditOverview(standalone = false) {
       <header className="directory-masthead">
         {standalone && <>
           <a className="back-home" href="/" aria-label="返回 YYW 官网"><Wordmark />返回官网</a>
+            <button type="button" className="palette-switch" aria-label="切换配色" hidden />
           <Crest />
         </>}
         <h1>{standalone ? "审核条件速查" : "YYW 音游战队"}</h1>

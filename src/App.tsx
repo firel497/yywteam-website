@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Wordmark, Arrow, Sky, Crest } from "./OrbitSky";
 import { GalleryPrint } from "./ScoreMotion";
+import { bindPaletteSwitch } from "./palette";
 import { Atrium } from "./Atrium";
 import { AuditDesk } from "./AuditDesk";
 import { Screening } from "./Screening";
@@ -218,6 +219,7 @@ export default function Home() {
         <nav id="site-nav" className={menuOpen ? "nav is-open" : "nav"} aria-label="主导航">
           {nav.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
         </nav>
+        <button className="palette-switch" type="button" ref={bindPaletteSwitch} aria-label="切换配色" />
         {!reduceMotion && <button className="motion-toggle" onClick={toggleMotion} aria-label={paused ? "播放页面动效" : "暂停页面动效"} title={paused ? "播放页面动效" : "暂停页面动效"}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
             <path d={paused ? "M5 2.5 15 9 5 15.5Z" : "M4 3h3v12H4zM11 3h3v12h-3z"} />

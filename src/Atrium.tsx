@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { drawStill, home, project, renderCity } from "./atrium-render";
 import { makeCity, type Point } from "./skyline";
+import { orangePalette } from "./palette";
 import "./atrium.css";
 
 const gates: { point: Point; label: string; href:string }[] = [
@@ -27,6 +28,7 @@ export function Atrium({still}: {still:boolean}) {
     const lines = [...stage.querySelectorAll<SVGPathElement>(".gate-lines path")];
     let ports:number[][] = [], width=0;
     let scene = renderCity(canvas,city);
+    let orange = orangePalette();
     let frame=0, last=0, time=0, visible=true, yaw=home.yaw;
     let offset=0;
     let drag: {id:number; x:number; angle:number} | undefined;
@@ -58,7 +60,7 @@ export function Atrium({still}: {still:boolean}) {
         ...home, yaw:yaw+Math.sin(time*.16)*.035-.17*approach, zoom:home.zoom+.23*approach,
         pitch:home.pitch+.068*approach+Math.sin(time*.19)*.012,
       };
-      scene?.draw(cam,time);
+      scene?.draw(cam,time,orange);
       ports.forEach(([px,py],i)=>{
         const [x,y]=project(gates[i].point,cam);
         const dx=x*1000-px,dy=y*1000-py;
@@ -81,7 +83,7 @@ export function Atrium({still}: {still:boolean}) {
       canvas.hidden=!scene;
       if (!scene) {
         fallback.width=fallback.height=size;
-        drawStill(fallback,city);
+        drawStill(fallback,city,orange);
       }
       const rect=stage.getBoundingClientRect();
       width=rect.width;
@@ -102,6 +104,12 @@ export function Atrium({still}: {still:boolean}) {
       refresh();
     });
     observer.observe(stage);
+    const palette = new MutationObserver(() => {
+      orange = orangePalette();
+      // The active render loop picks up the material on its next frame.
+      if (!scene || paused.current) refresh();
+    });
+    palette.observe(document.documentElement, {attributeFilter:["data-palette"]});
     const resize=new ResizeObserver(()=>{ if (width!==stage.getBoundingClientRect().width) refresh(); });
     window.addEventListener("resize",refresh);
     resize.observe(stage);
@@ -113,7 +121,7 @@ export function Atrium({still}: {still:boolean}) {
       canvas.removeEventListener("pointerdown",begin);
       canvas.removeEventListener("pointermove",turn);
       canvas.removeEventListener("lostpointercapture",end);
-      observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);
+      palette.disconnect();observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange",refresh);
       window.removeEventListener("resize",refresh);
       canvas.removeEventListener("webglcontextlost",lost);

@@ -1,5 +1,5 @@
 :root {
-  --accent: #bc350c;
+  --accent: var(--tone-ink, #bc350c);
   --night: #161616;
   --mist: #dbd9d5;
   --frost: #f9f7f3;
@@ -11,7 +11,7 @@
 body { font-family: var(--type); background: var(--paper); }
 main[data-motion="still"] { scroll-behavior: auto; }
 html:has(main[data-motion="still"]) { scroll-behavior: auto; }
-:focus-visible { outline: 3px solid #c93c05; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--tone-focus, #c93c05); outline-offset: 4px; }
 .site-header {
   display: flex; align-items: center; justify-content: space-between; position: fixed; z-index: 50;
   inset: 0 0 auto; padding: 0 var(--margin); height: 72px; gap: clamp(15px,2vw,34px);
@@ -24,7 +24,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
 }
 .site-header::after {
   content: ""; height: 2px; position: absolute; bottom: 0; left: 0; right: 0;
-  background: linear-gradient(90deg,#d42e00,#ffab63); transform-origin: left;
+  background: linear-gradient(90deg,var(--tone-action, #d42e00),var(--tone-light, #ffab63)); transform-origin: left;
   transform: scaleX(var(--progress,0));
 }
 .brand-mark { display: flex; align-items: center; width: clamp(74px,6.45vw,112px); height: 44px; margin-right: auto; }
@@ -39,7 +39,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
 .nav a[aria-current]::after,.nav a:hover::after { transform: scaleX(1); }
 .menu-button { display: none; }
 .header-cta {
-  display: flex; align-items: center; color: #fff;
+  display: flex; align-items: center; color: #fff; white-space: nowrap;
   min-height: 40px; padding-inline: 17px; gap: 16px; border-radius: 2px; background: #242421;
   font: 600 13px var(--type); letter-spacing: .02em; border: 0; transition: .3s;
 }
@@ -83,7 +83,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
   content:""; position: absolute; width: 6px; height: 31%; top: 35%; left: -1px;
   background: repeating-linear-gradient(currentColor 0 1px,transparent 1px 11px);
 }
-.score-rail::after { left: auto; right: -1px; top: 57%; height: 22%; color: #eb400e; }
+.score-rail::after { left: auto; right: -1px; top: 57%; height: 22%; color: var(--tone-line, #eb400e); }
 .sky { position: absolute; z-index: -2; inset: 0; pointer-events: none; overflow: hidden; }
 .sky > svg { position: absolute; width: 100%; height: 100%; inset: 0; mask-image: linear-gradient(black 56%,transparent 92%); }
 .sky > svg g { filter: drop-shadow(0 0 3px #b7b5b1); animation: glimmer 5.2s ease-in-out infinite alternate; }
@@ -111,7 +111,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
   display: flex; align-items: center; gap: 13px; margin: 0 0 clamp(21px,2.1vw,40px);
   color: #49453f; text-transform: uppercase; font: 700 clamp(10px,.83vw,15px)/1.35 var(--type); letter-spacing: .24em;
 }
-.hero-kicker::before { content:""; width: 2.7em; height: 1em; transform: skew(-20deg); background: repeating-linear-gradient(90deg,#e94619 0 5px,transparent 5px 8px); }
+.hero-kicker::before { content:""; width: 2.7em; height: 1em; transform: skew(-20deg); background: repeating-linear-gradient(90deg,var(--tone-line, #e94619) 0 5px,transparent 5px 8px); }
 .hero h1 {
   display: flex; align-items: end; width: min(98%,37vw,670px); margin: 0; gap: 0;
   color: var(--navy); text-shadow: none; line-height: 1; font-family: var(--type);
@@ -143,7 +143,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
   font-weight: 650; font-size: clamp(14px,1vw,18px); letter-spacing: .03em; transition: background .3s, color .3s;
 }
 .hero-actions .button-dark {
-  background: #d53304; color: white; min-width: clamp(164px,13vw,224px); padding-inline: 21px 17px;
+  background: var(--tone-action, #d53304); color: white; min-width: clamp(164px,13vw,224px); padding-inline: 21px 17px;
   clip-path: polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);
 }
 .hero-actions .button-dark:hover { background: #272622; }
@@ -169,7 +169,7 @@ html:has(main[data-motion="still"]) { scroll-behavior: auto; }
 .hero-ledger > a { display: inline-flex; align-items: center; gap: 17px; min-height: 44px; }
 .hero-ledger::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 1px;
-  background: linear-gradient(90deg,#e94508 5%,#a0988480 5% 97%,#53514a 97%); transform-origin: left;
+  background: linear-gradient(90deg,var(--tone-line, #e94508) 5%,#a0988480 5% 97%,#53514a 97%); transform-origin: left;
 }
 .hero-ledger::after {
   content: ""; position: absolute; top: -3px; right: 7%; height: 7px; width: min(24%,286px);

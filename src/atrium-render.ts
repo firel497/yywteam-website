@@ -47,6 +47,7 @@ in vec2 panel;
 flat in vec2 finish;
 in float distanceToEye;
 uniform float time;
+uniform vec3 accent;
 uniform highp sampler2DShadow lightMap;
 uniform bool baking;
 ${lightSpace}
@@ -90,7 +91,7 @@ void main(){
     light+=min(.72,.58*pow(max(0.,n.y+.36),5.));
     if(hash(cell+19.)>.982) base=vec3(1.7,1.29,.91);
   }else if(m<2.5){
-    base=vec3(1.39,.323,.053);
+    base=accent;
     light*=1.15;
   }else if(m<3.5){
     base=vec3(.74,.76,.755);
@@ -167,13 +168,16 @@ export function renderCity(canvas:HTMLCanvasElement,city:Surface[]) {
   gl.uniform1i(bake,0);
   const camera=gl.getUniformLocation(program,"camera");
   const clock=gl.getUniformLocation(program,"time");
+  const accent=gl.getUniformLocation(program,"accent");
   gl.uniform1f(gl.getUniformLocation(program,"range"),range);
   return {
-    draw(cam:Camera,time:number) {
+    draw(cam:Camera,time:number,orange:boolean) {
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(camera,cam.yaw,cam.pitch,cam.focus,cam.zoom);
       gl.uniform1f(clock,time);
+      if(orange) gl.uniform3f(accent,1.39,.323,.053);
+      else gl.uniform3f(accent,.22,.685,1.19);
       gl.drawArrays(gl.TRIANGLES,0,data.length/7);
     },
     dispose(){ gl.deleteTexture(lightMap);gl.deleteProgram(program);gl.deleteBuffer(buffer); }
@@ -182,7 +186,7 @@ export function renderCity(canvas:HTMLCanvasElement,city:Surface[]) {
 
 // Software fallback for disabled or lost WebGL contexts. Use the same
 // projection and surfaces as the live scene, drawing far to near once.
-export function drawStill(canvas: HTMLCanvasElement,city:Surface[]) {
+export function drawStill(canvas: HTMLCanvasElement,city:Surface[],orange:boolean) {
   const ctx=canvas.getContext("2d");
   if (!ctx) return;
   const size=canvas.width;
@@ -194,7 +198,7 @@ export function drawStill(canvas: HTMLCanvasElement,city:Surface[]) {
       height:corners.reduce((s,p)=>s+p[1],0)/4
     };
   }).sort((a,b)=>b.depth-a.depth);
-  const colors=[[249,245,234],[133,148,157],[281,66,10],[164,169,174],[224,220,213],[255,237,211]];
+  const colors=[[249,245,234],[133,148,157],orange ? [281,66,10] : [58,171,292],[164,169,174],[224,220,213],[255,237,211]];
   for (const {points,kind,shade,depth,height} of panels) {
     const fog=Math.min(.99,Math.max(0,(depth-198)/136)+Math.max(0,(16-height)/34));
     const fill=colors[kind].map(value=>Math.round(value*shade*(1-fog)+248*fog));

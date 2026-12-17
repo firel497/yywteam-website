@@ -1,6 +1,6 @@
 export type Point = [number, number, number];
 export type Surface = { corners: Point[]; shade: number; kind: number; tile: number; };
-const stone = 0, windows = 1, vermilion = 2, metal = 3, concrete = 4, light = 5;
+const stone = 0, windows = 1, accent = 2, metal = 3, concrete = 4, light = 5;
 const distance = (a: Point,b: Point) => Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 
 // Dimensions are in metres. The building is symmetric in world space.
@@ -70,7 +70,7 @@ export function makeCity() {
         panel(.18,.58,.93,.93,base*.68,windows);
         panel(.18,.18,.93,1,base,metal);
         panel(.58,.58,.93,1,base*.46,metal);
-        panel(.58,.61,1,1,base*.93,j===2 || j===7 ? vermilion:metal);
+        panel(.58,.61,1,1,base*.93,j===2 || j===7 ? accent:metal);
         panel(.61,.98,1,1,base,stone);
         panel(.98,1,1,1,.99,stone);
         panel(1,1,0,1,.91-.19*f,stone);
@@ -116,12 +116,12 @@ export function makeCity() {
     }
     box(side*1.75,46,-25,1.2,15,1.5,.81,concrete);
     box(side*1.75,61,-25,.32,10,.32,.51,metal);
-    box(side*1.75,70.98,-25,.35,1.6,.35,.92,vermilion);
+    box(side*1.75,70.98,-25,.35,1.6,.35,.92,accent);
     for(let p=0;p<4;p++) {
       const x=side*(2.6+p*1.75);
       box(x,51,-21,1.4,5-p,1.47,.84,metal);
     }
-    box(side*4.1,1,28,.4,27,.6,.95,vermilion);
+    box(side*4.1,1,28,.4,27,.6,.95,accent);
     for(let i=0;i<7;i++) {
       box(side*(5+i*1.18),-24,31,.52,47+i*.86,4,.96,stone);
     }
@@ -138,7 +138,7 @@ export function makeCity() {
 
   // A banner wraps the front of the lantern. White chevrons are inlaid
   // geometry, so even the close view needs no imported texture.
-  box(0,14.4,28.7,6.4,15.7,.4,.84,vermilion);
+  box(0,14.4,28.7,6.4,15.7,.4,.84,accent);
   for(const side of [-1,1]) {
     for(let row=0;row<4;row++){
       for(let col=0;col<Math.min(3,4-row);col++){
@@ -154,7 +154,7 @@ export function makeCity() {
     for(let i=0;i<6;i++){
       const x=side*(15+i*1.45);
       box(x,5,33,.14,6,.14,.58,metal);
-      box(x,7.4,33,.62,3.55,.13,.94,i%2===0?vermilion:metal);
+      box(x,7.4,33,.62,3.55,.13,.94,i%2===0?accent:metal);
     }
   }
   // The approach leads out of frame into the foreground.
@@ -170,7 +170,7 @@ export function makeCity() {
       strip(5*sign,8.3,4.6*sign,8.3,.97,stone);
       strip(4.75*sign,8.3,4.75*sign,9,.81,windows);
       strip(4.75*sign,9,4.75*sign,9.13,.98,light);
-      strip(3.2*sign,8.13,3.57*sign,8.13,.9,vermilion);
+      strip(3.2*sign,8.13,3.57*sign,8.13,.9,accent);
       const [x,y] = cross(z,4.75*sign,8);
       box(x,y,z,.13,1.4,.16,.81,metal);
       if (i%3===0) box(x,-37,z,1.2,y+36,2,.71,concrete);

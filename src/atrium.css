@@ -7,7 +7,7 @@
   mask-image: radial-gradient(ellipse 54% 48%,black 57%,transparent 94%);
 }
 .gate-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gate-lines path { fill: none; stroke: #de4312; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gate-lines path { fill: none; stroke: var(--tone-line, #de4312); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .gate {
   position: absolute; display: block; font: 650 14px var(--type); color: #24211e;
   width: max-content; transform: translate(-50%,-100%); pointer-events: auto;
@@ -17,18 +17,18 @@
 .gate-2 { left: max(28%,calc(50% - 21vw)); top: 68%; }
 .gate i {
   width: 12px; height: 12px; position: absolute; bottom: -6px; left: calc(50% - 6px);
-  background: #ef4611; border: 2px solid #fff; box-shadow: 0 0 0 5px #f15e233a;
+  background: var(--tone-line, #ef4611); border: 2px solid #fff; box-shadow: 0 0 0 5px var(--tone-halo, #f15e233a);
 }
 .gate span {
   position: relative; display: flex; gap: 14px; align-items: center;
   background: #fffefaed; white-space: nowrap; padding: 0 11px; min-height: 42px;
-  box-shadow: 0 6px 15px #231c0f0d; border-bottom: 2px solid #e54611;
+  box-shadow: 0 6px 15px #231c0f0d; border-bottom: 2px solid var(--tone-line, #e54611);
   transition: background .32s,color .32s;
 }
-.gate b { color: #bd320b; }
+.gate b { color: var(--tone-ink, #bd320b); }
 .gate:hover span,.gate:focus-visible span { background: #252321; color: white; }
-.gate:hover b,.gate:focus-visible b { color: #ff834c; }
-.gate:is(:hover,:focus-visible) i { box-shadow: 0 0 0 8px #ff4c1729,0 0 17px #ff4c17; }
+.gate:hover b,.gate:focus-visible b { color: var(--tone-bright, #ff834c); }
+.gate:is(:hover,:focus-visible) i { box-shadow: 0 0 0 8px var(--tone-glow, #ff4c1729),0 0 17px var(--tone-bright, #ff4c17); }
 @media (max-width:1024px) {
   .gate { font-size: 12px; }
   .gate span { padding: 0 8px; gap: 9px; }
@@ -44,7 +44,7 @@
 
 .atrium::before {
   content:""; position:absolute; inset: 0;
-  background: radial-gradient(ellipse 39% 35% at 44% 38%,#ffe0bb94, transparent 89%);
+  background: radial-gradient(ellipse 39% 35% at 44% 38%,var(--tone-mist, #ffe0bb94), transparent 89%);
 }
 .swifts { position: absolute; width:100%; height:100%; inset:0; fill:#48423f; pointer-events:none; animation: crossing 38s linear infinite; }
 .swifts path { animation: wing-elevation 1.4s ease-in-out infinite alternate; }
@@ -61,7 +61,7 @@
   .hero::after { content:""; position: absolute; inset:auto 0 0; height: 18%; pointer-events: none; z-index: -1; background: linear-gradient(transparent,#faf9f6 93%); }
 }
 .gate:focus-visible { outline: none; }
-.gate:focus-visible span { outline: 3px solid #d13a0b; outline-offset: 4px; }
+.gate:focus-visible span { outline: 3px solid var(--tone-focus, #d13a0b); outline-offset: 4px; }
 .gate i { pointer-events:none; }
 
 main[data-motion="play"] .atrium canvas:first-child {

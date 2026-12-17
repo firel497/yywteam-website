@@ -10,11 +10,11 @@ export function Wordmark({ cover = false }: { cover?: boolean }) {
         <stop offset="1" stopColor="#282825" />
       </linearGradient>
       <linearGradient id="title-highlight" x1="0" y1="0" x2="1" y2=".2">
-        <stop stopColor="#ff6125" stopOpacity="0" />
-        <stop offset=".29" stopColor="#ff6125" stopOpacity=".77" />
-        <stop offset=".52" stopColor="#ff6125" />
-        <stop offset=".62" stopColor="#ff6125" />
-        <stop offset="1" stopColor="#ff6125" stopOpacity="0" />
+        <stop stopColor="var(--tone-bright, #ff6125)" stopOpacity="0" />
+        <stop offset=".29" stopColor="var(--tone-bright, #ff6125)" stopOpacity=".77" />
+        <stop offset=".52" stopColor="var(--tone-bright, #ff6125)" />
+        <stop offset=".62" stopColor="var(--tone-bright, #ff6125)" />
+        <stop offset="1" stopColor="var(--tone-bright, #ff6125)" stopOpacity="0" />
       </linearGradient>
       <clipPath id="title-shape"><use href="#cover-letters" /></clipPath>
     </defs>}

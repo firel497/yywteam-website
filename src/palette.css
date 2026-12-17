@@ -1,0 +1,65 @@
+/* Blue overrides only the accent paints. The original orange finishes stay
+   with their components as fallbacks, including the translucent layers. */
+:root:not([data-palette="orange"]) {
+  --tone-ink: #2167aa;
+  --tone-link: #215f9e;
+  --tone-action: #206fbe;
+  --tone-focus: #2174c3;
+  --tone-line: #449dee;
+  --tone-bright: #62bbff;
+  --tone-light: #90d2ff;
+  --tone-soft: #bfe4ff;
+  --tone-fade: #dbf0ff;
+  --tone-wash: #ecf7ff;
+  --tone-mist: #a9daff80;
+  --tone-halo: #469fff3a;
+  --tone-glow: #61adff29;
+  --tone-row: #a6d8ff75;
+  --tone-hover: #dcf0ff66;
+}
+
+button.palette-switch {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tone-line, #ee5220);
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.palette-switch::before,.palette-switch::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 8px);
+  top: calc(50% - 6px);
+  width: 9px;
+  height: 12px;
+  transform: skewX(-17deg);
+  background: currentColor;
+}
+.palette-switch::after {
+  left: calc(50% + 3px);
+  width: 5px;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.palette-switch:is(:hover,:focus-visible)::after { background: currentColor; opacity: .55; }
+.palette-switch:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.directory-masthead .palette-switch { vertical-align: middle; margin-left: 10px; color: var(--tone-light, #ff9767); }
+.site-header .palette-switch:has(+ .motion-toggle) { margin-right: calc(-1 * clamp(15px,2vw,34px)); }
+@media (max-width: 900px) {
+  .site-header .palette-switch:has(+ .motion-toggle) { margin-right: -8px; }
+}
+@media (max-width: 360px) {
+  .site-header .palette-switch:has(+ .motion-toggle) { margin-right: -4px; }
+  .site-header .palette-switch,.site-header .motion-toggle { width: 37px; }
+}
+@media (max-width: 389px) {
+  .site-header:has(.palette-switch) .header-cta { gap: 7px; padding-inline: 9px; white-space: nowrap; }
+}
+@media (forced-colors: active) {
+  .palette-switch::before { background: ButtonText; }
+}

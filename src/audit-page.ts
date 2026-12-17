@@ -6,6 +6,9 @@ import { attachPreparation } from "./join-preparation";
 import { groupAnchor, renderPlate } from "./game-plate";
 import { ticketEditions, ticketInstruction } from "./ticket-content";
 
+import { bindPaletteSwitch } from "./palette";
+
+bindPaletteSwitch(document.querySelector<HTMLButtonElement>(".palette-switch"));
 const form = document.querySelector<HTMLFormElement>("#rule-search")!;
 const query = document.querySelector<HTMLInputElement>("#game-search")!;
 const count = document.querySelector<HTMLOutputElement>("#result-count")!;
