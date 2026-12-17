@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Chapter } from "./Chapters";
 import { Crest } from "./OrbitSky";
 import { exactGame, games, preparationUrl } from "./game-index";
 import { auditUpdatedAt } from "./data/audits";
@@ -43,7 +44,7 @@ export function AuditDesk() {
   }
 
   return <section className="audits section" id="audits" aria-labelledby="audit-title">
-    <div className="section-label light"><span>02</span> AUDIT CENTER</div>
+    <Chapter id="audits" />
     <header className="desk-heading" data-reveal>
       <h2 id="audit-title">审核中心</h2>
       <p>选择你玩的游戏，查看入队或精英考核条件。</p>

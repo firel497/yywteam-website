@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Wordmark, Arrow, Sky, Crest } from "./OrbitSky";
-import { GalleryPrint, OrbitSeal } from "./ScoreMotion";
+import { GalleryPrint } from "./ScoreMotion";
+import { Atrium } from "./Atrium";
 import { AuditDesk } from "./AuditDesk";
 import { Screening } from "./Screening";
 import { PrintComparison } from "./PrintComparison";
@@ -13,9 +14,7 @@ import { getEliteBenefits, getTemplateCollections, type TemplateCollection, type
 import { FaqAnswers, FaqIndex } from "./FaqAnswers";
 import { getContactInfo, getSiteStats, getSocialMedia } from "./data/site";
 
-const nav = [
-  ["关于 YYW", "#about"], ["审核中心", "#audits"], ["精英计划", "#elite"], ["头像图册", "#templates"], ["加入我们", "#join"], ["常见问题", "#faq"],
-];
+import { Chapter, nav } from "./Chapters";
 
 const galleryImages = import.meta.glob<string>("./media/*-{thumb,view}.webp", {
   eager: true, import: "default", query: "?url&no-inline",
@@ -230,7 +229,7 @@ export default function Home() {
       <section className="hero" id="top" data-opened={opened || undefined}>
         <div className="hero-art" aria-hidden="true" onAnimationEnd={() => setOpened(true)} />
         <div className="hero-wash" aria-hidden="true" />
-        <Sky />
+        <div className="score-rail" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-identity">
           <p className="hero-kicker">Youthful Yonder Wonders</p>
           <h1 aria-label="YYW Team"><span><Wordmark cover /></span><em>TEAM</em></h1>
@@ -240,7 +239,7 @@ export default function Home() {
           <p className="hero-intro">从第一次通关，到下一次刷新纪录。<br />在 YYW，遇见和你一样热爱音游的人。</p>
           <div className="hero-actions"><a className="button button-dark" href="#audits">查看审核条件 <Arrow down /></a><a className="button button-ghost" href="#join">加入 YYW <Arrow /></a></div>
         </div>
-        <OrbitSeal paused={paused} reduced={reduceMotion} />
+        <Atrium still={still} />
         <div className="hero-ledger">
           <div className="ledger-stats">{stats.map(stat => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.caption}</span></div>)}</div>
           <a href="#about">认识 YYW <Arrow down /></a>
@@ -248,7 +247,7 @@ export default function Home() {
       </section>
 
       <section className="about section" id="about">
-        <div className="section-label"><span>01</span> ABOUT YYW</div>
+        <Chapter id="about" />
         <div className="community-spread">
           <div className="community-story" data-reveal>
             <h2>不只是一支战队。<br /><em>是彼此看见的地方。</em></h2>
@@ -273,7 +272,7 @@ export default function Home() {
 
       <section className="elite-program section" id="elite">
         <div className="elite-glow" aria-hidden="true" />
-        <div className="section-label light" data-reveal><span>03</span> ELITE PROGRAM</div>
+        <Chapter id="elite" />
         <div className="elite-layout">
           <div className="elite-intro" data-reveal>
             <h2>让努力被看见，<br /><span>也让作品走向更远。</span></h2>
@@ -293,7 +292,7 @@ export default function Home() {
       </section>
 
       <section className="templates-section section" id="templates">
-        <div className="section-label" data-reveal><span>04</span> AVATAR ARCHIVE</div>
+        <Chapter id="templates" />
         <div className="templates-heading" data-reveal>
           <div><h2>精英头像图册</h2></div>
           <p>三版精英头像，支持全屏放映与原图对照。切换到 V2 还可以观看动态头像。</p>
@@ -365,7 +364,7 @@ export default function Home() {
       </section>
 
       <section className="join section" id="join">
-        <div className="section-label" data-reveal><span>05</span> HOW TO JOIN</div>
+        <Chapter id="join" />
         <div className="join-spread">
           <div className="join-lead" data-reveal><Crest />
             <h2>五步加入 YYW</h2>
@@ -377,7 +376,7 @@ export default function Home() {
       </section>
 
       <section className="faq section" id="faq">
-        <div className="section-label" data-reveal><span>06</span> FREQUENTLY ASKED</div>
+        <Chapter id="faq" />
         <div className="faq-layout">
           <div className="faq-intro" data-reveal>
             <h2>常见问题</h2>
@@ -390,7 +389,7 @@ export default function Home() {
 
       <section className="contact section" id="contact">
         <Sky />
-        <div className="section-label light" data-reveal><span>07</span> CONTACT</div>
+        <Chapter id="contact" />
         <div className="contact-spread">
           <div className="contact-heading" data-reveal>
             <h2>联系 YYW</h2>

@@ -5,16 +5,16 @@ export function Wordmark({ cover = false }: { cover?: boolean }) {
   return <svg viewBox="0 0 493 100" aria-hidden="true" fill="currentColor" className="wordmark">
     {cover && <defs>
       <linearGradient id="title-light" x1=".3" y1="0" x2=".37" y2="1">
-        <stop stopColor="#fff" />
-        <stop offset=".56" stopColor="#f2faff" />
-        <stop offset="1" stopColor="#badbff" />
+        <stop stopColor="#21211f" />
+        <stop offset=".56" stopColor="#1f1f1c" />
+        <stop offset="1" stopColor="#282825" />
       </linearGradient>
       <linearGradient id="title-highlight" x1="0" y1="0" x2="1" y2=".2">
-        <stop stopColor="#70c6ff" stopOpacity="0" />
-        <stop offset=".29" stopColor="#83bfff" stopOpacity=".77" />
-        <stop offset=".52" stopColor="white" />
-        <stop offset=".62" stopColor="white" />
-        <stop offset="1" stopColor="#bdf8ff" stopOpacity="0" />
+        <stop stopColor="#ff6125" stopOpacity="0" />
+        <stop offset=".29" stopColor="#ff6125" stopOpacity=".77" />
+        <stop offset=".52" stopColor="#ff6125" />
+        <stop offset=".62" stopColor="#ff6125" />
+        <stop offset="1" stopColor="#ff6125" stopOpacity="0" />
       </linearGradient>
       <clipPath id="title-shape"><use href="#cover-letters" /></clipPath>
     </defs>}
@@ -78,21 +78,4 @@ export function Crest() {
           </g>)}
       </g>)}
   </svg>;
-}
-
-// A short exposure during a turn of the emblem. Rays converge on the
-// badge itself, independent of the position of the cursor.
-export function Exposure({onEnd}: {onEnd: () => void}) {
-  return <div className="exposure" aria-hidden="true" onAnimationEnd={event => {
-    if (event.target === event.currentTarget) onEnd();
-  }}>
-    <svg viewBox="-500 -500 1000 1000" fill="none" stroke="#c8efff" strokeLinecap="round">
-      {[0,1,2].map(layer => <path key={layer} strokeWidth={.28+layer*.15} d={Array.from({length:48},(_,i)=>{
-        const theta=(i*137.508+layer*41)*Math.PI/180;
-        const r=95+(i*43+layer*59)%235, length=4+(i*37+layer*13)%48;
-        const point=(d:number) => Math.round(Math.cos(theta)*d)+" "+Math.round(Math.sin(theta)*d);
-        return "M"+point(r)+"l"+point(length);
-      }).join("")}/>)}
-    </svg>
-  </div>;
 }
